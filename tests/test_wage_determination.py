@@ -117,3 +117,28 @@ def test_dump_tuple_with_all_values():
     wage_determination = WageDetermination(**test_wage_determination)
     wage_determination_tuple = wage_determination.model_dump_tuple()
     assert wage_determination_tuple == test_wage_determination_tuple
+
+
+def test_dump_tuple_without_optional_values():
+    sparse_wage_determination = deepcopy(test_wage_determination)
+    del sparse_wage_determination['location']['zone']
+    del sparse_wage_determination['job']['subclassification']
+    del sparse_wage_determination['wage']['fringe']['percentage']
+    del sparse_wage_determination['wage']['fringe']['holidays']
+    del sparse_wage_determination['notes']
+    wage_determination_tuple = WageDetermination(**sparse_wage_determination).model_dump_tuple()
+    assert all(isinstance(value, str) for value in wage_determination_tuple)
+    expected = list(test_wage_determination_tuple)
+    expected[9:13] = ['', '', '', '']
+    expected[15] = ''
+    expected[19:22] = ['', '', '']
+    assert wage_determination_tuple == tuple(expected)
+
+
+def test_dump_tuple_without_wage():
+    no_wage_wage_determination = deepcopy(test_wage_determination)
+    del no_wage_wage_determination['wage']
+    wage_determination_tuple = WageDetermination(**no_wage_wage_determination).model_dump_tuple()
+    expected = list(test_wage_determination_tuple)
+    expected[16:21] = ['', '', '', '', '']
+    assert wage_determination_tuple == tuple(expected)

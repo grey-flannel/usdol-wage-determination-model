@@ -40,6 +40,10 @@ class WageDetermination(BaseModel):
         return super().model_dump_json(*args, **kwargs)
 
     def model_dump_tuple(self, *args, **kwargs):
+        zone = self.location.zone
+        wage = self.wage
+        fringe = wage.fringe if wage else None
+        holidays = fringe.holidays if fringe else None
         return (
             self.decision_number,
             str(self.modification_number),
@@ -50,17 +54,21 @@ class WageDetermination(BaseModel):
             str(self.construction_type),
             self.location.state,
             self.location.county,
-            str(self.location.zone.center.latitude) if self.location.zone else '',
-            str(self.location.zone.center.longitude) if self.location.zone else '',
-            str(self.location.zone.radius_min) if self.location.zone else '',
-            str(self.location.zone.radius_max) if self.location.zone else '',
+            _str(zone.center.latitude if zone else None),
+            _str(zone.center.longitude if zone else None),
+            _str(zone.radius_min if zone else None),
+            _str(zone.radius_max if zone else None),
             self.survey_date.isoformat(),
             self.job.classification,
-            self.job.subclassification,
-            str(self.wage.currency) if self.wage else '',
-            str(self.wage.rate) if self.wage else '',
-            str(self.wage.fringe.fixed) if self.wage else '',
-            str(self.wage.fringe.percentage) if self.wage else '',
-            str(sorted(str(h) for h in self.wage.fringe.holidays)) if self.wage else '',
-            self.notes if self.notes else '',
+            _str(self.job.subclassification),
+            _str(wage.currency if wage else None),
+            _str(wage.rate if wage else None),
+            _str(fringe.fixed if fringe else None),
+            _str(fringe.percentage if fringe else None),
+            str(sorted(str(h) for h in holidays)) if holidays is not None else '',
+            _str(self.notes),
         )
+
+
+def _str(value) -> str:
+    return '' if value is None else str(value)
