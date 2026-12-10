@@ -16,7 +16,7 @@ uv run -m pytest -vv               # all tests
 uv run -m pytest tests/test_wage.py::test_basic -vv   # single test
 ```
 
-Releasing: `uv version --bump patch`, commit, create a signed tag (`git tag -sm ...`), then `bin/publish.bash`, which builds and publishes using a PyPI token read from the system keyring.
+Releasing: `uv version --bump patch`, commit, create a signed tag named for the bare version (e.g. `0.4.2`), and `git push --follow-tags`. The tag triggers `.github/workflows/publish.yml`, which reruns the checks (minus `safety scan`, which needs an interactive login), verifies the tag matches `pyproject.toml`, and publishes to PyPI via trusted publishing (GitHub environment `pypi`). `bin/publish.bash` is the manual fallback using a keyring-stored token.
 
 ## Architecture
 

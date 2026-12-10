@@ -14,9 +14,10 @@ uv run bandit -r tests -s B101
 uv run -m pytest -vv --cov=src --cov-report=term --cov-report=xml
 uv version --bump patch
 git add . && git commit -m "Bump patch version" && git tag -sm "New feature" $version
-rm -rf dist && uv build
-uv publish -t $(keyring get https://upload.pypi.org/legacy/ __token__)
+git push --follow-tags
 ```
+
+Pushing a version tag runs `.github/workflows/publish.yml`, which runs the checks and publishes to PyPI using trusted publishing. `bin/publish.bash` publishes manually from a local keyring token.
 
 
 ## References
@@ -40,4 +41,3 @@ https://www.dol.gov/agencies/whd/government-contracts/construction/faq
   * All: descriptions
 * Add docstrings and then enable "D" checks in ruff
 * Publish code on GitHub publicly (add link in pyproject.toml)
-* Add CI/CD in GitHub Actions using https://pypi.org/manage/account/publishing/
