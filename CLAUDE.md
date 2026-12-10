@@ -1,0 +1,39 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Overview
+
+A small library, published to PyPI as `usdol-wage-determination-model`, that provides Pydantic v2 models for USDOL Davis-Bacon prevailing wage determination records (as found on SAM.gov). It has no runtime code beyond the models and their validators.
+
+## Commands
+
+```bash
+bin/test.bash                      # full check: safety scan, ruff, flake8, bandit (src and tests), pytest with coverage
+uv run ruff check
+uv run flake8 src tests
+uv run -m pytest -vv               # all tests
+uv run -m pytest tests/test_wage.py::test_basic -vv   # single test
+```
+
+Releasing: `uv version --bump patch`, commit, create a signed tag (`git tag -sm ...`), then `bin/publish.bash`, which builds and publishes using a PyPI token read from the system keyring.
+
+## Architecture
+
+`WageDetermination` (`wage_determination.py`) is the root model; everything else in `src/usdol_wage_determination_model/` is a component it composes: `DateRange` (effective dates), `Location` (state, county, optional `Zone` of a center coordinate and min/max radius), `Job`, `Wage` with its nested `Fringe`, and the `ConstructionType` and `Holiday` string enums. All public names are re-exported from `__init__.py`; add new models there too.
+
+Things that span files:
+
+- Cross-field rules live in `@model_validator(mode='after')` methods on the model that owns the fields (e.g. `DateRange` end after start, `Zone` max radius above min, `Fringe` needs fixed or percentage, `WageDetermination` effective start not before publication and survey date not after publication).
+- `WageDetermination.model_dump_json` defaults `exclude_none=True`.
+- `WageDetermination.model_dump_tuple` flattens a record into a fixed-order tuple of strings (for CSV/tabular export). Adding or reordering a field means updating this method and `test_wage_determination_tuple` in `tests/data.py` together.
+- `Holiday` values deliberately match the names used by the Python `holidays` package.
+- Optional fields are declared as `field: Type = None` rather than `Optional[...]`.
+
+## Tests
+
+Tests are organized one file per model. Shared valid fixtures and lists of known-bad inputs live in `tests/data.py`; tests `deepcopy` a fixture, mutate one field, and assert on the `ValidationError` using `check_error` from `tests/common.py`, which checks the error count and the message prefix. Pytest runs with `--import-mode=importlib`.
+
+## Lint configuration
+
+Line length is 120 for both ruff and flake8. Ruff selects `E`, `F`, `N`, and `S` (bandit rules), with `S101` ignored under `tests/`. Docstring (`D`) checks are not enabled yet.
