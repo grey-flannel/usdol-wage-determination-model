@@ -40,3 +40,7 @@ Tests are organized one file per model. Shared valid fixtures and lists of known
 ## Lint configuration
 
 Line length is 120 for both ruff and flake8. Ruff selects `D` (pep257 convention), `E`, `F`, `N`, and `S` (bandit rules), with `D` and `S101` ignored under `tests/`.
+
+## To-dos and known gaps
+
+Record to-dos, modeling gaps and anything else that isn't being fixed right away as [GitHub issues](https://github.com/grey-flannel/usdol-wage-determination-model/issues), not in notes files or code comments. Check the open issues before starting related work, and comment on or close the ones a change resolves. Parsing and data gaps go in the data repo's issues.
