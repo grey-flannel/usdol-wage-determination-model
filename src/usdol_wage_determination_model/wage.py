@@ -13,7 +13,7 @@ class Fringe(BaseModel):
     """Fringe benefits: a fixed hourly amount, a percentage of the base rate, or both, plus paid holidays."""
 
     fixed: Annotated[Decimal, Field(
-        description='Fringe benefits in currency per hour', max_digits=6, decimal_places=3, ge=0.0,
+        description='Fringe benefits in currency per hour', max_digits=7, decimal_places=4, ge=0.0,
     )] = None
     percentage: Annotated[Decimal, Field(
         description='Fringe benefits as a fraction of the base rate, e.g. 0.123',

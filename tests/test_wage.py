@@ -85,6 +85,12 @@ def test_fractional_values():
     assert wage.fringe.percentage == Decimal(test_wage['fringe']['percentage'])
 
 
+def test_fringe_fixed_four_decimal_places():
+    test_fringe = deepcopy(test_wage)
+    test_fringe['fringe'] = {'fixed': '59.6525'}
+    assert Wage(**test_fringe).fringe.fixed == Decimal('59.6525')
+
+
 def test_holidays():
     all_holidays = {h.value for h in Holiday}
     test_holidays = deepcopy(test_wage)
@@ -159,14 +165,14 @@ def test_bad_fringe():
     with raises(ValidationError) as error:
         Wage(**test_bad_fringe)
     check_error(error, 'Input should be greater than or equal to 0.0')
-    test_bad_fringe['fringe'] = {'fixed': '12.3456'}
+    test_bad_fringe['fringe'] = {'fixed': '12.34567'}
     with raises(ValidationError) as error:
         Wage(**test_bad_fringe)
-    check_error(error, 'Decimal input should have no more than 3 decimal places')
-    test_bad_fringe['fringe'] = {'fixed': '1234.567'}
+    check_error(error, 'Decimal input should have no more than 4 decimal places')
+    test_bad_fringe['fringe'] = {'fixed': '1234.5678'}
     with raises(ValidationError) as error:
         Wage(**test_bad_fringe)
-    check_error(error, 'Decimal input should have no more than 6 digits in total')
+    check_error(error, 'Decimal input should have no more than 7 digits in total')
     test_bad_fringe['fringe'] = {'percentage': None}
     with raises(ValidationError) as error:
         Wage(**test_bad_fringe)
