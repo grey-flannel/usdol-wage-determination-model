@@ -26,8 +26,3 @@ Pushing a version tag runs `.github/workflows/publish.yml`, which runs the check
 * [Davis-Bacon and Related Acts (DBRA)](https://www.dol.gov/agencies/whd/government-contracts/construction)
 * [Instructions For Completing Davis-Bacon and Related Acts Weekly Certified Payroll Form, WH-347](https://www.dol.gov/agencies/whd/forms/wh347)
 * [Davis-Bacon FAQ](https://www.dol.gov/agencies/whd/government-contracts/construction/faq)
-
-
-## To-Do
-
-Planned model changes are tracked in [GitHub issues](https://github.com/grey-flannel/usdol-wage-determination-model/issues).
