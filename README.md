@@ -17,7 +17,7 @@ Pydantic model for USDOL prevailing wage determination records
 * `provenance`: `source_sha256` of the source document, plus an optional `source_url` and `parser_version`.
 * `id`: an optional non-empty record identifier whose scheme the publisher sets.
 
-`model_dump_tuple` flattens a record into a fixed-order tuple of strings for CSV. Columns added in 0.7.0 follow the original 22, so earlier columns keep their positions: `location.county_fips`, `location.area`, `wage.unit`, `wage.fringe.periodic.day`, `wage.fringe.periodic.week`, `wage.fringe.periodic.month` (each the total for that period), `minimum_wages` (a JSON array), `restrictions`, `verification`, `provenance.source_sha256`, `provenance.source_url`, `provenance.parser_version`, `id`.
+`model_dump_tuple` flattens a record into a tuple of strings for CSV, and `TUPLE_COLUMNS` names its columns in order: identity and dates first, then location, rate identifier, job, pay, notes, and last verification and provenance. Each period of `periodic` gets its own column holding the total for that period, and `minimum_wages` is one column holding a JSON array.
 
 
 ## Scripts

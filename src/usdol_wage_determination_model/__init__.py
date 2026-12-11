@@ -15,3 +15,4 @@ from .wage import Wage as Wage
 from .zone import Zone as Zone
 
 from .wage_determination import WageDetermination as WageDetermination
+from .wage_determination import TUPLE_COLUMNS as TUPLE_COLUMNS

@@ -13,7 +13,7 @@ from .data import bad_decision_numbers, bad_modification_numbers, test_wage_dete
 from .data import legacy_wage_determination_json, test_minimum_wage, test_provenance
 from .data import test_wage_determination_tuple_columns
 
-from usdol_wage_determination_model import ConstructionType, Period, Verification, WageDetermination
+from usdol_wage_determination_model import TUPLE_COLUMNS, ConstructionType, Period, Verification, WageDetermination
 
 rate_identifier_pattern = r'^([A-Z]{4}[0-9]{4}-[0-9]{3}|S[AU][A-Z]{2}[0-9]{4}|(SU)?UAVG-[A-Z]{2}-[0-9]{4})?$'
 
@@ -175,8 +175,9 @@ def _blank(*columns):
 
 
 def test_dump_tuple_columns_match_values():
-    assert len(test_wage_determination_tuple_columns) == len(test_wage_determination_tuple) == 35
-    assert len(set(test_wage_determination_tuple_columns)) == 35
+    assert len(test_wage_determination_tuple_columns) == len(test_wage_determination_tuple) == 36
+    assert len(set(test_wage_determination_tuple_columns)) == 36
+    assert TUPLE_COLUMNS == test_wage_determination_tuple_columns
 
 
 def test_dump_tuple_without_optional_values():

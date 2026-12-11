@@ -16,8 +16,6 @@ from .provenance import Provenance
 from .verification import Verification
 from .wage import Wage
 
-PERIODIC_COLUMNS = (Period.day, Period.week, Period.month)
-
 _minimum_wages_adapter = TypeAdapter(list[MinimumWage])
 
 
@@ -92,54 +90,12 @@ class WageDetermination(BaseModel):
         return super().model_dump_json(*args, **kwargs)
 
     def model_dump_tuple(self, *args, **kwargs):
-        """Flatten the record into a fixed-order tuple of strings, with missing optional values as empty strings.
+        """Flatten the record into a tuple of strings in `TUPLE_COLUMNS` order, with missing values as empty strings.
 
-        Columns added after version 0.6.0 follow the original ones, so earlier columns keep their positions.
         Periodic fringe amounts become one column per period (day, week, month), summed when a period repeats.
         Minimum wages become one column holding a JSON array.
         """
-        location = self.location
-        zone = location.zone
-        wage = self.wage
-        fringe = wage.fringe if wage else None
-        holidays = fringe.holidays if fringe else None
-        periodic = fringe.periodic if fringe else None
-        provenance = self.provenance
-        return (
-            self.decision_number,
-            str(self.modification_number),
-            self.publication_date.isoformat(),
-            self.effective.start_date.isoformat(),
-            self.effective.end_date.isoformat(),
-            str(self.active),
-            str(self.construction_type),
-            location.state,
-            location.county,
-            _str(zone.center.latitude if zone else None),
-            _str(zone.center.longitude if zone else None),
-            _str(zone.radius_min if zone else None),
-            _str(zone.radius_max if zone else None),
-            self.survey_date.isoformat(),
-            self.job.classification,
-            _str(self.job.subclassification),
-            _str(wage.currency if wage else None),
-            _str(wage.rate if wage else None),
-            _str(fringe.fixed if fringe else None),
-            _str(fringe.percentage if fringe else None),
-            str(sorted(str(h) for h in holidays)) if holidays is not None else '',
-            _str(self.notes),
-            _str(location.county_fips),
-            _str(location.area),
-            _str(wage.unit if wage else None),
-            *(_str(_periodic_total(periodic, period)) for period in PERIODIC_COLUMNS),
-            _minimum_wages_adapter.dump_json(self.minimum_wages).decode() if self.minimum_wages else '',
-            _str(self.restrictions),
-            _str(self.verification),
-            _str(provenance.source_sha256 if provenance else None),
-            _str(provenance.source_url if provenance else None),
-            _str(provenance.parser_version if provenance else None),
-            _str(self.id),
-        )
+        return tuple(get(self) for _, get in _TUPLE_GETTERS)
 
 
 def _periodic_total(periodic, period) -> Decimal | None:
@@ -149,3 +105,73 @@ def _periodic_total(periodic, period) -> Decimal | None:
 
 def _str(value) -> str:
     return '' if value is None else str(value)
+
+
+def _zone(get):
+    return lambda w: _str(get(w.location.zone) if w.location.zone else None)
+
+
+def _wage(get):
+    return lambda w: _str(get(w.wage) if w.wage else None)
+
+
+def _periodic(period):
+    return _wage(lambda wage: _periodic_total(wage.fringe.periodic, period))
+
+
+def _holidays(w) -> str:
+    holidays = w.wage.fringe.holidays if w.wage else None
+    return str(sorted(str(h) for h in holidays)) if holidays is not None else ''
+
+
+def _minimum_wages(w) -> str:
+    return _minimum_wages_adapter.dump_json(w.minimum_wages).decode() if w.minimum_wages else ''
+
+
+def _provenance(get):
+    return lambda w: _str(get(w.provenance) if w.provenance else None)
+
+
+# Column name and getter, in the order of the record: identity, when, where, which rate, what job, what pay, then
+# how far to trust it
+_TUPLE_GETTERS = (
+    ('id', lambda w: _str(w.id)),
+    ('decision_number', lambda w: w.decision_number),
+    ('modification_number', lambda w: str(w.modification_number)),
+    ('publication_date', lambda w: w.publication_date.isoformat()),
+    ('effective.start_date', lambda w: w.effective.start_date.isoformat()),
+    ('effective.end_date', lambda w: w.effective.end_date.isoformat()),
+    ('active', lambda w: str(w.active)),
+    ('restrictions', lambda w: _str(w.restrictions)),
+    ('construction_type', lambda w: str(w.construction_type)),
+    ('location.state', lambda w: w.location.state),
+    ('location.county', lambda w: w.location.county),
+    ('location.county_fips', lambda w: _str(w.location.county_fips)),
+    ('location.area', lambda w: _str(w.location.area)),
+    ('location.zone.center.latitude', _zone(lambda zone: zone.center.latitude)),
+    ('location.zone.center.longitude', _zone(lambda zone: zone.center.longitude)),
+    ('location.zone.radius_min', _zone(lambda zone: zone.radius_min)),
+    ('location.zone.radius_max', _zone(lambda zone: zone.radius_max)),
+    ('rate_identifier', lambda w: w.rate_identifier),
+    ('survey_date', lambda w: w.survey_date.isoformat()),
+    ('job.classification', lambda w: w.job.classification),
+    ('job.subclassification', lambda w: _str(w.job.subclassification)),
+    ('wage.currency', _wage(lambda wage: wage.currency)),
+    ('wage.unit', _wage(lambda wage: wage.unit)),
+    ('wage.rate', _wage(lambda wage: wage.rate)),
+    ('wage.fringe.fixed', _wage(lambda wage: wage.fringe.fixed)),
+    ('wage.fringe.percentage', _wage(lambda wage: wage.fringe.percentage)),
+    ('wage.fringe.periodic.day', _periodic(Period.day)),
+    ('wage.fringe.periodic.week', _periodic(Period.week)),
+    ('wage.fringe.periodic.month', _periodic(Period.month)),
+    ('wage.fringe.holidays', _holidays),
+    ('minimum_wages', _minimum_wages),
+    ('notes', lambda w: _str(w.notes)),
+    ('verification', lambda w: _str(w.verification)),
+    ('provenance.source_sha256', _provenance(lambda provenance: provenance.source_sha256)),
+    ('provenance.source_url', _provenance(lambda provenance: provenance.source_url)),
+    ('provenance.parser_version', _provenance(lambda provenance: provenance.parser_version)),
+)
+
+TUPLE_COLUMNS = tuple(name for name, _ in _TUPLE_GETTERS)
+"""Column names of `WageDetermination.model_dump_tuple`, in order."""
