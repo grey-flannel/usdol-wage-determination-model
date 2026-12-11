@@ -22,22 +22,12 @@ Pushing a version tag runs `.github/workflows/publish.yml`, which runs the check
 
 ## References
 
-* [Wage Determintion Search on SAM.gov](https://sam.gov/search/?index=dbra)
+* [Wage Determination Search on SAM.gov](https://sam.gov/search/?index=dbra)
 * [Davis-Bacon and Related Acts (DBRA)](https://www.dol.gov/agencies/whd/government-contracts/construction)
 * [Instructions For Completing Davis-Bacon and Related Acts Weekly Certified Payroll Form, WH-347](https://www.dol.gov/agencies/whd/forms/wh347)
-https://www.dol.gov/agencies/whd/government-contracts/construction/faq
+* [Davis-Bacon FAQ](https://www.dol.gov/agencies/whd/government-contracts/construction/faq)
 
 
 ## To-Do
 
-* Model adjustments
-  * Job: add ID and perhaps an enumeration / taxonomy (US-wide or state specific?)
-    * include level of journeyworker / apprentice / other?
-  * Wage: taxonomy for pay types (regular, overtime, double-time, hazard), validations
-  * Determination: validation for rate identifier and other fields
-    * survey date before publication date
-    * effective dates relation to publication date?
-  * Location: Validation of state (and maybe county?), also add county identifier
-  * All: descriptions
-* Add docstrings and then enable "D" checks in ruff
-* Publish code on GitHub publicly (add link in pyproject.toml)
+Planned model changes are tracked in [GitHub issues](https://github.com/grey-flannel/usdol-wage-determination-model/issues).

@@ -25,7 +25,10 @@ Releasing: `uv version --bump patch`, commit, create a signed tag named for the 
 Things that span files:
 
 - Cross-field rules live in `@model_validator(mode='after')` methods on the model that owns the fields (e.g. `DateRange` end after start, `Zone` max radius above min, `Fringe` needs fixed or percentage, `WageDetermination` effective start not before publication and survey date not after publication).
+- Single-field rules: `Location.state` must be a `pycountry` US subdivision code (states, DC, territories); `rate_identifier` must match `AAAA9999-999`, `UAVG-XX-9999`, or be empty. Both were checked against every record in the sibling `usdol-wage-determination-data` repo; rerun that check before tightening any input rule.
+- Every field carries a `Field(description=...)` and every class a docstring; both flow into the JSON schema that the data repo publishes.
 - `WageDetermination.model_dump_json` defaults `exclude_none=True`.
+- `Fringe.holidays` is a set, but a JSON-mode `field_serializer` writes it in `Holiday` declaration (calendar) order so output is stable across hash seeds. `model_dump_tuple` separately sorts holidays alphabetically; changing either changes downstream output.
 - `WageDetermination.model_dump_tuple` flattens a record into a fixed-order tuple of strings (for CSV/tabular export). Adding or reordering a field means updating this method and `test_wage_determination_tuple` in `tests/data.py` together.
 - `Holiday` values deliberately match the names used by the Python `holidays` package.
 - Optional fields are declared as `field: Type = None` rather than `Optional[...]`.
@@ -36,4 +39,4 @@ Tests are organized one file per model. Shared valid fixtures and lists of known
 
 ## Lint configuration
 
-Line length is 120 for both ruff and flake8. Ruff selects `E`, `F`, `N`, and `S` (bandit rules), with `S101` ignored under `tests/`. Docstring (`D`) checks are not enabled yet.
+Line length is 120 for both ruff and flake8. Ruff selects `D` (pep257 convention), `E`, `F`, `N`, and `S` (bandit rules), with `D` and `S101` ignored under `tests/`.

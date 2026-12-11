@@ -57,6 +57,31 @@ def test_bad_decision_numbers():
             check_error(error, 'Input should be a valid string')
 
 
+good_rate_identifiers = ['LABO0324-012', 'SUCA2025-100', 'UAVG-NY-0001', '']
+bad_rate_identifiers = ['labo0324-012', 'LABO324-012', 'LABO0324-12', 'LABO0324012', 'UAVG-NY-001',
+                        'UAVG-NYC-0001', ' LABO0324-012', '* ELEC0280-010', None]
+
+
+def test_good_rate_identifiers():
+    for good_rate_identifier in good_rate_identifiers:
+        test_good_wage_determination = deepcopy(test_wage_determination)
+        test_good_wage_determination['rate_identifier'] = good_rate_identifier
+        wage_determination = WageDetermination(**test_good_wage_determination)
+        assert wage_determination.rate_identifier == good_rate_identifier
+
+
+def test_bad_rate_identifiers():
+    for bad_rate_identifier in bad_rate_identifiers:
+        test_bad_wage_determination = deepcopy(test_wage_determination)
+        test_bad_wage_determination['rate_identifier'] = bad_rate_identifier
+        with raises(ValidationError) as error:
+            WageDetermination(**test_bad_wage_determination)
+        if isinstance(bad_rate_identifier, str):
+            check_error(error, 'String should match pattern \'^([A-Z]{4}[0-9]{4}-[0-9]{3}|UAVG-[A-Z]{2}-[0-9]{4})?$\'')
+        else:
+            check_error(error, 'Input should be a valid string')
+
+
 def test_bad_modification_numbers():
     for bad_modification_number in bad_modification_numbers:
         test_bad_wage_determination = deepcopy(test_wage_determination)

@@ -1,3 +1,5 @@
+"""Pydantic v2 models for USDOL Davis-Bacon prevailing wage determination records."""
+
 from .construction_type import ConstructionType as ConstructionType
 from .date_range import DateRange as DateRange
 from .holiday import Holiday as Holiday

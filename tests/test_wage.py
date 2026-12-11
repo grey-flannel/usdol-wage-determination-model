@@ -1,3 +1,7 @@
+import json
+import os
+import subprocess  # nosec B404
+import sys
 from copy import deepcopy
 from decimal import Decimal
 
@@ -8,6 +12,7 @@ from .common import check_error
 from .data import test_wage
 
 from usdol_wage_determination_model import Holiday, Wage
+from usdol_wage_determination_model.wage import Fringe
 
 
 def test_basic_values():
@@ -202,3 +207,50 @@ def test_bad_holidays():
     with raises(ValidationError) as error:
         Wage(**test_bad_holidays)
     check_error(error, 'Input should be "New Year\'s Day"')
+
+
+def _fringe_json_in_subprocess(seed):
+    code = (
+        'from usdol_wage_determination_model.wage import Fringe;'
+        'print(Fringe(fixed="1.0", holidays=["Christmas Day", "Labor Day", "New Year\'s Day",'
+        ' "Veterans Day", "Memorial Day"]).model_dump_json())'
+    )
+    env = {**os.environ, 'PYTHONHASHSEED': str(seed)}
+    result = subprocess.run(  # noqa: S603  # nosec B603
+        [sys.executable, '-c', code], env=env, capture_output=True, text=True, check=True
+    )
+    return result.stdout.strip()
+
+
+def test_fringe_holidays_json_deterministic_across_hash_seeds():
+    outputs = {_fringe_json_in_subprocess(seed) for seed in (0, 1, 2, 3, 42, 12345)}
+    assert len(outputs) == 1
+    holidays = json.loads(outputs.pop())['holidays']
+    assert holidays == ['New Year\'s Day', 'Memorial Day', 'Labor Day', 'Veterans Day', 'Christmas Day']
+
+
+def test_fringe_holidays_json_calendar_order_ignores_input_order():
+    expected = [h.value for h in Holiday]
+    for holidays in (list(Holiday), list(reversed(Holiday)), [Holiday.christmas_day, Holiday.mlk_day] * 2):
+        fringe = Fringe(fixed='1.0', holidays=holidays)
+        dumped = fringe.model_dump(mode='json')['holidays']
+        assert dumped == [h for h in expected if h in {Holiday(x) for x in holidays}]
+        assert json.loads(fringe.model_dump_json())['holidays'] == dumped
+    assert Fringe(fixed='1.0', holidays=list(reversed(Holiday))).model_dump(mode='json')['holidays'] == expected
+
+
+def test_fringe_holidays_duplicates_collapse():
+    fringe = Fringe(fixed='1.0', holidays=['Labor Day', 'Labor Day', Holiday.labor_day])
+    assert fringe.model_dump(mode='json')['holidays'] == ['Labor Day']
+
+
+def test_fringe_holidays_none_serializes_as_none():
+    fringe = Fringe(fixed='1.0')
+    assert fringe.model_dump(mode='json')['holidays'] is None
+    assert json.loads(fringe.model_dump_json())['holidays'] is None
+
+
+def test_fringe_holidays_python_dump_is_still_a_set():
+    fringe = Fringe(fixed='1.0', holidays=['Labor Day', 'Christmas Day'])
+    assert fringe.model_dump()['holidays'] == {Holiday.labor_day, Holiday.christmas_day}
+    assert isinstance(fringe.model_dump()['holidays'], set)
