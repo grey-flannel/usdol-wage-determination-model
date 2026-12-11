@@ -9,29 +9,34 @@ from pydantic import ValidationError
 from pytest import raises
 
 from .common import check_error
-from .data import test_wage
+from .data import test_periodic, test_wage
 
-from usdol_wage_determination_model import Holiday, Wage
-from usdol_wage_determination_model.wage import Fringe
+from usdol_wage_determination_model import Fringe, Holiday, Period, PeriodicAmount, Wage
 
 
 def test_basic_values():
     wage = Wage(**test_wage)
     assert wage.currency == test_wage['currency']
     assert wage.rate == Decimal(test_wage['rate'])
+    assert wage.unit == Period.day
     assert wage.fringe.fixed == Decimal(test_wage['fringe']['fixed'])
     assert wage.fringe.percentage == Decimal(test_wage['fringe']['percentage'])
+    assert wage.fringe.periodic == [
+        PeriodicAmount(amount=Decimal('456.70'), period=Period.week),
+        PeriodicAmount(amount=Decimal('67.10'), period=Period.day),
+    ]
 
 
 def test_zero_values():
     test_zero_values = deepcopy(test_wage)
     test_zero_values['rate'] = '0.0'
-    test_zero_values['fringe'] = {'fixed': '0.0', 'percentage': '0.0'}
+    test_zero_values['fringe'] = {'fixed': '0.0', 'percentage': '0.0', 'periodic': [{'amount': '0', 'period': 'week'}]}
     wage = Wage(**test_zero_values)
     assert wage.currency == test_wage['currency']
     assert wage.rate == Decimal('0.0')
     assert wage.fringe.fixed == Decimal('0.0')
     assert wage.fringe.percentage == Decimal('0.0')
+    assert wage.fringe.periodic[0].amount == Decimal('0')
 
 
 def test_default_currency():
@@ -156,7 +161,7 @@ def test_bad_fringe():
     test_bad_fringe['fringe'] = {}
     with raises(ValidationError) as error:
         Wage(**test_bad_fringe)
-    check_error(error, 'Value error, At least one of fixed or percentage must be provided')
+    check_error(error, 'Value error, At least one of fixed, percentage or periodic must be provided')
     test_bad_fringe['fringe'] = {'fixed': 'foo'}
     with raises(ValidationError) as error:
         Wage(**test_bad_fringe)
@@ -185,18 +190,18 @@ def test_bad_fringe():
     with raises(ValidationError) as error:
         Wage(**test_bad_fringe)
     check_error(error, 'Input should be greater than or equal to 0.0')
-    test_bad_fringe['fringe'] = {'percentage': '0.1234'}
+    test_bad_fringe['fringe'] = {'percentage': '0.12345'}
     with raises(ValidationError) as error:
         Wage(**test_bad_fringe)
-    check_error(error, 'Decimal input should have no more than 3 decimal places')
-    test_bad_fringe['fringe'] = {'percentage': '1.2345'}
-    with raises(ValidationError) as error:
-        Wage(**test_bad_fringe)
-    check_error(error, 'Decimal input should have no more than 4 digits in total')
+    check_error(error, 'Decimal input should have no more than 4 decimal places')
     test_bad_fringe['fringe'] = {'percentage': '12.234'}
     with raises(ValidationError) as error:
         Wage(**test_bad_fringe)
-    check_error(error, 'Decimal input should have no more than 4 digits in total')
+    check_error(error, 'Decimal input should have no more than 1 digit before the decimal point')
+    test_bad_fringe['fringe'] = {'percentage': '10'}
+    with raises(ValidationError) as error:
+        Wage(**test_bad_fringe)
+    check_error(error, 'Decimal input should have no more than 1 digit before the decimal point')
 
 
 def test_bad_holidays():
@@ -260,3 +265,147 @@ def test_fringe_holidays_python_dump_is_still_a_set():
     fringe = Fringe(fixed='1.0', holidays=['Labor Day', 'Christmas Day'])
     assert fringe.model_dump()['holidays'] == {Holiday.labor_day, Holiday.christmas_day}
     assert isinstance(fringe.model_dump()['holidays'], set)
+
+
+def test_fringe_percentage_four_decimal_places():
+    # 59.25% and 21.25% lost their last digit at three places (issue #11)
+    for percentage in ('0.5925', '0.2125', '0.0001', '9.9999', '0.123'):
+        test_fringe = deepcopy(test_wage)
+        test_fringe['fringe'] = {'percentage': percentage}
+        assert Wage(**test_fringe).fringe.percentage == Decimal(percentage)
+
+
+def test_fringe_percentage_serializes_as_given():
+    for percentage in ('0.5925', '0.123', '0.06', '0.0'):
+        fringe = Fringe(percentage=percentage)
+        assert json.loads(fringe.model_dump_json())['percentage'] == percentage
+
+
+def test_default_unit_is_hour():
+    test_hourly = deepcopy(test_wage)
+    del test_hourly['unit']
+    assert Wage(**test_hourly).unit == Period.hour
+    assert Wage(**test_hourly).unit == 'hour'
+
+
+def test_units():
+    # CA20260015.6 CARP0213-002 quotes diver rates per day
+    for unit in ('hour', 'day', Period.hour, Period.day):
+        test_unit = deepcopy(test_wage)
+        test_unit['unit'] = unit
+        assert Wage(**test_unit).unit == unit
+
+
+def test_bad_units():
+    for unit in ('week', 'month', 'Day', 'hourly', '', None, 1):
+        test_bad_unit = deepcopy(test_wage)
+        test_bad_unit['unit'] = unit
+        with raises(ValidationError) as error:
+            Wage(**test_bad_unit)
+        check_error(error, "Input should be <Period.hour: 'hour'> or <Period.day: 'day'>")
+
+
+def test_hourly_unit_is_omitted_from_output():
+    test_hourly = deepcopy(test_wage)
+    for unit in (None, 'hour'):
+        if unit is None:
+            del test_hourly['unit']
+        else:
+            test_hourly['unit'] = unit
+        wage = Wage(**test_hourly)
+        assert 'unit' not in json.loads(wage.model_dump_json())
+        assert 'unit' not in wage.model_dump()
+        assert 'unit' not in wage.model_dump(mode='json')
+        assert Wage(**json.loads(wage.model_dump_json())).unit == Period.hour
+
+
+def test_daily_unit_is_written():
+    wage = Wage(**test_wage)
+    dumped = json.loads(wage.model_dump_json())
+    assert dumped['unit'] == 'day'
+    assert list(dumped) == ['currency', 'rate', 'unit', 'fringe']
+    assert Wage(**dumped) == wage
+
+
+def test_fringe_periodic_only():
+    # IN20260002.3 TEAM0135-001: $36.40 per day and $450.00 per week, with no hourly fringe
+    fringe = Fringe(periodic=[{'amount': '36.40', 'period': 'day'}, {'amount': '450.00', 'period': 'week'}])
+    assert fringe.fixed is None
+    assert fringe.percentage is None
+    assert [(p.amount, p.period) for p in fringe.periodic] == [
+        (Decimal('36.40'), Period.day), (Decimal('450.00'), Period.week),
+    ]
+
+
+def test_fringe_periodic_periods():
+    for period in ('day', 'week', 'month', Period.day, Period.week, Period.month):
+        amount = PeriodicAmount(amount='422.50', period=period)
+        assert amount.period == period
+        assert isinstance(amount.period, Period)
+
+
+def test_fringe_periodic_keeps_source_order_and_repeats():
+    periodic = [
+        {'amount': '67.10', 'period': 'day'},
+        {'amount': '456.70', 'period': 'week'},
+        {'amount': '10.00', 'period': 'day'},
+    ]
+    fringe = Fringe(fixed='0.70', periodic=periodic)
+    dumped = json.loads(fringe.model_dump_json())['periodic']
+    assert dumped == periodic
+    assert Fringe(**json.loads(fringe.model_dump_json(exclude_none=True))) == fringe
+
+
+def test_fringe_periodic_round_trip():
+    wage = Wage(**test_wage)
+    dumped = json.loads(wage.model_dump_json())
+    assert dumped['fringe']['periodic'] == test_periodic
+    assert Wage(**dumped) == wage
+
+
+def test_fringe_periodic_omitted_when_absent():
+    test_no_periodic = deepcopy(test_wage)
+    del test_no_periodic['fringe']['periodic']
+    fringe = Wage(**test_no_periodic).fringe
+    assert fringe.periodic is None
+    assert 'periodic' not in json.loads(fringe.model_dump_json(exclude_none=True))
+
+
+def test_bad_fringe_periodic():
+    bad_periodics = (
+        (None, 'Input should be a valid list'),
+        ('456.70', 'Input should be a valid list'),
+        ({'amount': '456.70', 'period': 'week'}, 'Input should be a valid list'),
+        ([], 'List should have at least 1 item after validation, not 0'),
+        (['456.70'], 'Input should be a valid dictionary or instance of PeriodicAmount'),
+        ([{'period': 'week'}], 'Field required'),
+        ([{'amount': '456.70'}], 'Field required'),
+        ([{'amount': None, 'period': 'week'}], 'Decimal input should be an integer, float, string or Decimal object'),
+        ([{'amount': 'foo', 'period': 'week'}], 'Input should be a valid decimal'),
+        ([{'amount': '-456.70', 'period': 'week'}], 'Input should be greater than or equal to 0.0'),
+        ([{'amount': '456.70001', 'period': 'week'}], 'Decimal input should have no more than 4 decimal places'),
+        ([{'amount': '123456.7890', 'period': 'week'}],
+         'Decimal input should have no more than 5 digits before the decimal point'),
+        ([{'amount': '456.70', 'period': 'hour'}],
+         "Input should be <Period.day: 'day'>, <Period.week: 'week'> or <Period.month: 'month'>"),
+        ([{'amount': '456.70', 'period': 'year'}],
+         "Input should be <Period.day: 'day'>, <Period.week: 'week'> or <Period.month: 'month'>"),
+        ([{'amount': '456.70', 'period': 'WEEK'}],
+         "Input should be <Period.day: 'day'>, <Period.week: 'week'> or <Period.month: 'month'>"),
+        ([{'amount': '456.70', 'period': None}],
+         "Input should be <Period.day: 'day'>, <Period.week: 'week'> or <Period.month: 'month'>"),
+    )
+    for periodic, message in bad_periodics:
+        test_bad_fringe = deepcopy(test_wage)
+        test_bad_fringe['fringe'] = {'fixed': '0.70', 'periodic': periodic}
+        with raises(ValidationError) as error:
+            Wage(**test_bad_fringe)
+        check_error(error, message)
+
+
+def test_new_holidays():
+    for holiday in ('Patriots\' Day', 'Victory Day', 'Inauguration Day', 'Floating Holiday', 'Personal Day',
+                    'Employee\'s Birthday'):
+        fringe = Fringe(fixed='1.0', holidays=[holiday, 'Labor Day'])
+        assert Holiday(holiday) in fringe.holidays
+        assert holiday in fringe.model_dump(mode='json')['holidays']

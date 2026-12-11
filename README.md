@@ -3,6 +3,23 @@
 Pydantic model for USDOL prevailing wage determination records
 
 
+## Record shape
+
+`WageDetermination` is one job's wage in one county under one construction type, for one modification of a decision. Every field has a description in the JSON Schema (`WageDetermination.model_json_schema()`). Optional fields are left out of `model_dump_json` output when they are unset.
+
+* `location`: `state`, `county`, an optional five-digit `county_fips` that must belong to `state`, an optional free-text `area` for part of a county ("north of the 63rd parallel"), and an optional distance `zone`.
+* `wage`: `rate` per `unit` (`hour`, the default and left out of output, or `day`), and a `fringe` of a `fixed` hourly amount, a `percentage` of the rate as a fraction to four places, `periodic` amounts paid per `day`, `week` or `month`, and paid `holidays`. A fringe needs at least one of `fixed`, `percentage` or `periodic`.
+* `rate_identifier`: union crafts (`LABO0324-012`), surveys (`SUCA2025-100`, `SUWY2004`), state-adopted rates (`SANV2025-001`), union averages (`UAVG-NY-0001`) and surveys from a union average (`SUUAVG-AZ-0006`). Sources that drop the hyphens from the last two forms must restore them.
+* `minimum_wages`: the minimums the document states, each an `order` such as `Executive Order 13658`, an hourly `rate` and `effective` dates. The published `rate` is kept as listed even when it is lower.
+* `restrictions`: free text limiting the whole decision ("Navajo Indian Reservation Only").
+* `notes`: footnotes, conditional premiums and any other source text the structured fields do not hold.
+* `verification`: `parsed`, `validated`, `sample_audited` or `hand_checked`. `Verification` values compare by that order, not alphabetically.
+* `provenance`: `source_sha256` of the source document, plus an optional `source_url` and `parser_version`.
+* `id`: an optional non-empty record identifier whose scheme the publisher sets.
+
+`model_dump_tuple` flattens a record into a fixed-order tuple of strings for CSV. Columns added in 0.7.0 follow the original 22, so earlier columns keep their positions: `location.county_fips`, `location.area`, `wage.unit`, `wage.fringe.periodic.day`, `wage.fringe.periodic.week`, `wage.fringe.periodic.month` (each the total for that period), `minimum_wages` (a JSON array), `restrictions`, `verification`, `provenance.source_sha256`, `provenance.source_url`, `provenance.parser_version`, `id`.
+
+
 ## Scripts
 
 ```bash

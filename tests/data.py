@@ -15,6 +15,8 @@ test_zone = {
 test_location = {
     'state': 'CA',
     'county': 'San Diego',
+    'county_fips': '06073',
+    'area': 'within 25 miles of San Diego',
     'zone': test_zone,
 }
 
@@ -23,12 +25,20 @@ test_job = {
     'subclassification': 'Plumber',
 }
 
+# MI20260101.2 TEAM0247-001: $456.70 per week, plus $67.10 per day, on top of 0.70 per hour
+test_periodic = [
+    {'amount': '456.70', 'period': 'week'},
+    {'amount': '67.10', 'period': 'day'},
+]
+
 test_wage = {
     'currency': 'USD',
     'rate': '123.45',
+    'unit': 'day',
     'fringe': {
         'fixed': '12.34',
-        'percentage': '0.123',
+        'percentage': '0.5925',
+        'periodic': test_periodic,
         'holidays': [
             'New Year\'s Day',
             'Martin Luther King Jr. Day',
@@ -43,7 +53,21 @@ test_wage = {
     },
 }
 
+# The Executive Order 13658 minimum stated in 2026 documents
+test_minimum_wage = {
+    'order': 'Executive Order 13658',
+    'rate': '13.65',
+    'effective': {'start_date': '2026-05-11', 'end_date': '2026-12-31'},
+}
+
+test_provenance = {
+    'source_sha256': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+    'source_url': 'https://sam.gov/api/prod/wdol/v1/wd/CA20250001/0',
+    'parser_version': '1.2.3',
+}
+
 test_wage_determination = {
+    'id': 'CA00000001.0-1',
     'decision_number': 'CA00000001',
     'modification_number': 0,
     'publication_date': '2025-01-01',
@@ -51,11 +75,15 @@ test_wage_determination = {
     'active': True,
     'location': test_location,
     'construction_type': 'building',
+    'restrictions': 'Navajo Indian Reservation Only',
     'rate_identifier': 'SUCA2025-100',
     'survey_date': '2024-01-01',
     'job': test_job,
     'wage': test_wage,
+    'minimum_wages': [test_minimum_wage],
     'notes': 'Extra context goes here',
+    'verification': 'sample_audited',
+    'provenance': test_provenance,
 }
 
 bad_decision_numbers = (
@@ -97,9 +125,72 @@ test_wage_determination_tuple = (
     'USD',
     '123.45',
     '12.34',
-    '0.123',
+    '0.5925',
     '''['Christmas Day', 'Day After Thanksgiving', 'Independence Day', '''
     ''''Labor Day', 'Martin Luther King Jr. Day', 'Memorial Day', '''
     '''"New Year's Day", 'Thanksgiving Day', 'Veterans Day']''',
     'Extra context goes here',
+    '06073',
+    'within 25 miles of San Diego',
+    'day',
+    '67.10',
+    '456.70',
+    '',
+    '[{"order":"Executive Order 13658","rate":"13.65",'
+    '"effective":{"start_date":"2026-05-11","end_date":"2026-12-31"}}]',
+    'Navajo Indian Reservation Only',
+    'sample_audited',
+    'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+    'https://sam.gov/api/prod/wdol/v1/wd/CA20250001/0',
+    '1.2.3',
+    'CA00000001.0-1',
+)
+
+# Column names of test_wage_determination_tuple, in order, as the data repo lists them
+test_wage_determination_tuple_columns = (
+    'decision_number',
+    'modification_number',
+    'publication_date',
+    'effective.start_date',
+    'effective.end_date',
+    'active',
+    'construction_type',
+    'location.state',
+    'location.county',
+    'location.zone.center.latitude',
+    'location.zone.center.longitude',
+    'location.zone.radius_min',
+    'location.zone.radius_max',
+    'survey_date',
+    'job.classification',
+    'job.subclassification',
+    'wage.currency',
+    'wage.rate',
+    'wage.fringe.fixed',
+    'wage.fringe.percentage',
+    'wage.fringe.holidays',
+    'notes',
+    'location.county_fips',
+    'location.area',
+    'wage.unit',
+    'wage.fringe.periodic.day',
+    'wage.fringe.periodic.week',
+    'wage.fringe.periodic.month',
+    'minimum_wages',
+    'restrictions',
+    'verification',
+    'provenance.source_sha256',
+    'provenance.source_url',
+    'provenance.parser_version',
+    'id',
+)
+
+# A record exactly as version 0.6.0 serialized it, from the data repo; new versions must read it and write it unchanged
+legacy_wage_determination_json = (
+    '{"decision_number":"AL20260001","modification_number":1,"publication_date":"2026-05-18",'
+    '"effective":{"start_date":"2026-05-18","end_date":"9999-12-31"},"active":true,"construction_type":"heavy",'
+    '"location":{"state":"AL","county":"Autauga"},"rate_identifier":"SUAL1998-001","survey_date":"1998-03-26",'
+    '"job":{"classification":"SELF-PROPELLED HOPPER DREDGE DRAG TENDERS"},'
+    '"wage":{"currency":"USD","rate":"20.36","fringe":{"fixed":"7.24","percentage":"0.123",'
+    '"holidays":["New Year\'s Day","Labor Day","Christmas Day"]}},"notes":"a footnote"}'
 )
