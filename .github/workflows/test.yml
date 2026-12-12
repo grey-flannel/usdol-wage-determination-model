@@ -37,3 +37,10 @@ jobs:
         working-directory: typescript
       - name: Check the committed schema and types are current
         run: git diff --exit-code -- schema typescript
+
+  lint-workflows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      # The image carries shellcheck, which checks the run scripts
+      - run: docker run --rm -v "$PWD:/repo" --workdir /repo rhysd/actionlint:1.7.12 -color
