@@ -109,3 +109,14 @@ export const extraKey: WageDetermination = {
   // @ts-expect-error the schema allows no other properties
   surprise: true,
 };
+
+// @ts-expect-error published rates are decimal strings, never numbers
+export const numericRate: NonNullable<WageDetermination['wage']>['rate'] = 43.09;
+
+export const zoned: WageDetermination = {
+  ...withArea,
+  location: { state: 'CA', county: 'San Diego', zone: { center: { latitude: 32.7157, longitude: -117.1611 } } },
+};
+
+// @ts-expect-error a published zone center is a Coordinate object, not a string
+export const stringCenter: NonNullable<NonNullable<WageDetermination['location']>['zone']>['center'] = '32.7,-117.1';

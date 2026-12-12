@@ -22,7 +22,7 @@ Pydantic model for USDOL prevailing wage determination records
 
 ## JSON Schema and TypeScript types
 
-`schema/wage-determination.json` is the JSON Schema of `WageDetermination`, written by `bin/write_json_schema.py`. `typescript/wage-determination.d.ts` holds TypeScript types generated from that schema with [json-schema-to-typescript](https://github.com/bcherny/json-schema-to-typescript). The package in `typescript/` is private and not published; its version matches the model's.
+`schema/wage-determination.json` is the JSON Schema of `WageDetermination`, written by `bin/write_json_schema.py`. `typescript/wage-determination.d.ts` holds TypeScript types generated from that schema with [json-schema-to-typescript](https://github.com/bcherny/json-schema-to-typescript). The types describe records as published (serialized), which is narrower than what the Python model accepts: decimal fields are strings (`"46.50"`), coordinates are numbers and a zone `center` is a `Coordinate` object. `generate.mjs` does the narrowing and the schema file stays as the model writes it. The package in `typescript/` is private and not published; its version matches the model's.
 
 ```bash
 uv run bin/write_json_schema.py
