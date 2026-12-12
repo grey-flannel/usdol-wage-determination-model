@@ -19,10 +19,25 @@ jobs:
       - run: uv run bandit -r src
       - run: uv run bandit -r tests -s B101
       - run: uv run -m pytest -vv --cov=src --cov-report=term
-      - name: Check tag matches project version
-        run: test "$(uv version --short)" = "$GITHUB_REF_NAME"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: uv run bin/write_json_schema.py
+      - run: npm ci
+        working-directory: typescript
+      - run: npm run generate
+        working-directory: typescript
+      - run: npm test
+        working-directory: typescript
+      - name: Check the committed schema and types are current
+        run: git diff --exit-code -- schema typescript
+      - name: Check tag matches both package versions
+        run: |
+          test "$(uv version --short)" = "$GITHUB_REF_NAME"
+          test "$(node -p "require('./typescript/package.json').version")" = "$GITHUB_REF_NAME"
 
-  publish:
+  publish-pypi:
     needs: test
     runs-on: ubuntu-latest
     environment:
@@ -35,3 +50,24 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
       - run: uv build
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3
+
+  publish-npm:
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/usdol-wage-determination-model
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Check npm supports trusted publishing (11.5.1 or later)
+        run: test "$(printf '%s\n' 11.5.1 "$(npm --version)" | sort -V | head -n 1)" = 11.5.1
+      - run: npm publish
+        working-directory: typescript

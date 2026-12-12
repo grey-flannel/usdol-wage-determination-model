@@ -22,7 +22,7 @@ Pydantic model for USDOL prevailing wage determination records
 
 ## JSON Schema and TypeScript types
 
-`schema/wage-determination.json` is the JSON Schema of `WageDetermination`, written by `bin/write_json_schema.py`. `typescript/wage-determination.d.ts` holds TypeScript types generated from that schema with [json-schema-to-typescript](https://github.com/bcherny/json-schema-to-typescript). The types describe records as published (serialized), which is narrower than what the Python model accepts: decimal fields are strings (`"46.50"`), coordinates are numbers and a zone `center` is a `Coordinate` object. `generate.mjs` does the narrowing and the schema file stays as the model writes it. The package in `typescript/` is private and not published; its version matches the model's.
+`schema/wage-determination.json` is the JSON Schema of `WageDetermination`, written by `bin/write_json_schema.py`. `typescript/wage-determination.d.ts` holds TypeScript types generated from that schema with [json-schema-to-typescript](https://github.com/bcherny/json-schema-to-typescript). The types describe records as published (serialized), which is narrower than what the Python model accepts: decimal fields are strings (`"46.50"`), coordinates are numbers and a zone `center` is a `Coordinate` object. `generate.mjs` does the narrowing and the schema file stays as the model writes it. The package in `typescript/` is published to npm as [`usdol-wage-determination-model`](https://www.npmjs.com/package/usdol-wage-determination-model) with the same version as the Python package: `import type { WageDetermination } from 'usdol-wage-determination-model'`.
 
 ```bash
 uv run bin/write_json_schema.py
@@ -47,7 +47,21 @@ git add . && git commit -m "Bump patch version" && git tag -sm "New feature" $ve
 git push --follow-tags
 ```
 
-Pushing a version tag runs `.github/workflows/publish.yml`, which runs the checks and publishes to PyPI using trusted publishing. `bin/publish.bash` publishes manually from a local keyring token.
+Set the same version in `typescript/package.json` as in `pyproject.toml`. Pushing a version tag runs `.github/workflows/publish.yml`, which runs the checks for both languages, verifies the tag equals both versions, and then publishes to PyPI and to npm in two independent jobs, both using trusted publishing (OIDC, no stored credentials). `bin/publish.bash` publishes to PyPI manually from a local keyring token.
+
+
+## Publishing setup
+
+PyPI: the project's trusted publisher is this repository, the workflow `publish.yml` and the GitHub environment `pypi`.
+
+npm, one time, as the package owner:
+
+1. In the repository settings on GitHub, create an environment named `npm` (add required reviewers if releases should wait for approval).
+2. npm cannot attach a trusted publisher to a package that does not exist yet, so the first version is published by hand. Use npm 11.5.1 or later with an account that has two-factor authentication on, run `npm login`, then `cd typescript && npm ci && npm test && npm publish --access public`. The login is interactive and no token is stored. Do this at the version in `typescript/package.json`; the CI publish of that same version would otherwise fail as already published. (0.7.0 is already tagged and on PyPI, so either publish 0.7.0 by hand now, or publish the next version by hand and tag it afterwards.)
+3. On npmjs.com open the package, then Settings, then Trusted Publisher, choose GitHub Actions and enter organization `grey-flannel`, repository `usdol-wage-determination-model`, workflow filename `publish.yml` and environment `npm`. Allow `npm publish`. Or run `npm trust github usdol-wage-determination-model --repository grey-flannel/usdol-wage-determination-model --file publish.yml --environment npm --allow-publish` (npm 11.15.0 or later). npm does not check the configuration when it is saved, and an unused one expires after 2 days, so errors show up at the next publish.
+4. Optional: in the package's Settings, Publishing access, choose "Require two-factor authentication and disallow tokens". Trusted publishers are not affected.
+
+From then on a version tag publishes to npm with provenance, automatically. The workflow needs Node 22.14 or later and npm 11.5.1 or later; it uses Node 24.
 
 
 ## References
