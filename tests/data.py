@@ -63,6 +63,7 @@ test_minimum_wage = {
 test_provenance = {
     'source_sha256': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
     'source_url': 'https://sam.gov/api/prod/wdol/v1/wd/CA20250001/0',
+    'source_lines': [412, 431],
     'parser_version': '1.2.3',
 }
 
@@ -144,6 +145,8 @@ test_wage_determination_tuple = (
     'sample_audited',
     'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
     'https://sam.gov/api/prod/wdol/v1/wd/CA20250001/0',
+    '412',
+    '431',
     '1.2.3',
 )
 
@@ -184,6 +187,8 @@ test_wage_determination_tuple_columns = (
     'verification',
     'provenance.source_sha256',
     'provenance.source_url',
+    'provenance.source_lines.first',
+    'provenance.source_lines.last',
     'provenance.parser_version',
 )
 

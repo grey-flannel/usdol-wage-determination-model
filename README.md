@@ -14,7 +14,7 @@ Pydantic model for USDOL prevailing wage determination records
 * `restrictions`: free text limiting the whole decision ("Navajo Indian Reservation Only").
 * `notes`: footnotes, conditional premiums and any other source text the structured fields do not hold.
 * `verification`: `parsed`, `validated`, `sample_audited` or `hand_checked`. `Verification` values compare by that order, not alphabetically.
-* `provenance`: `source_sha256` of the source document, plus an optional `source_url` and `parser_version`.
+* `provenance`: `source_sha256` of the source document, plus an optional `source_url`, `source_lines` (the first and last line of the document the record was read from, counted from 1) and `parser_version`.
 * `id`: an optional non-empty record identifier whose scheme the publisher sets.
 
 `model_dump_tuple` flattens a record into a tuple of strings for CSV, and `TUPLE_COLUMNS` names its columns in order: identity and dates first, then location, rate identifier, job, pay, notes, and last verification and provenance. Each period of `periodic` gets its own column holding the total for that period, and `minimum_wages` is one column holding a JSON array.

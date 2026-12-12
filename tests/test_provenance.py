@@ -17,12 +17,14 @@ def test_basic():
     assert provenance.source_sha256 == test_provenance['source_sha256']
     assert str(provenance.source_url) == test_provenance['source_url']
     assert provenance.parser_version == '1.2.3'
+    assert provenance.source_lines == (412, 431)
 
 
 def test_digest_only():
     # Handmade documents have no source URL
     provenance = Provenance(source_sha256=test_provenance['source_sha256'])
     assert provenance.source_url is None
+    assert provenance.source_lines is None
     assert provenance.parser_version is None
     assert json.loads(provenance.model_dump_json(exclude_none=True)) == {
         'source_sha256': test_provenance['source_sha256'],
@@ -85,5 +87,25 @@ def test_round_trip():
     provenance = Provenance(**test_provenance)
     dumped = json.loads(provenance.model_dump_json())
     assert dumped == test_provenance
-    assert list(dumped) == ['source_sha256', 'source_url', 'parser_version']
+    assert list(dumped) == ['source_sha256', 'source_url', 'source_lines', 'parser_version']
     assert Provenance(**dumped) == provenance
+
+
+def test_source_lines():
+    digest = test_provenance['source_sha256']
+    # A single line is a range of itself, and the range serializes as a two-item array
+    provenance = Provenance(source_sha256=digest, source_lines=(7, 7))
+    dumped = json.loads(provenance.model_dump_json(exclude_none=True))
+    assert dumped == {'source_sha256': digest, 'source_lines': [7, 7]}
+    bad_lines = (
+        ((9, 7), 'Value error, Last source line must not be before the first'),
+        ((0, 7), 'Input should be greater than 0'),
+        ((7,), 'Field required'),
+        ((7, 8, 9), 'Tuple should have at most 2 items after validation, not 3'),
+        ((7.5, 8), 'Input should be a valid integer, got a number with a fractional part'),
+        ('7-8', 'Input should be a valid tuple'),
+    )
+    for lines, message in bad_lines:
+        with raises(ValidationError) as error:
+            Provenance(source_sha256=digest, source_lines=lines)
+        check_error(error, message)

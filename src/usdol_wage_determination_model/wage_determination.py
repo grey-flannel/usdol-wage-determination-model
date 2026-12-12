@@ -170,6 +170,8 @@ _TUPLE_GETTERS = (
     ('verification', lambda w: _str(w.verification)),
     ('provenance.source_sha256', _provenance(lambda provenance: provenance.source_sha256)),
     ('provenance.source_url', _provenance(lambda provenance: provenance.source_url)),
+    ('provenance.source_lines.first', _provenance(lambda p: p.source_lines[0] if p.source_lines else None)),
+    ('provenance.source_lines.last', _provenance(lambda p: p.source_lines[1] if p.source_lines else None)),
     ('provenance.parser_version', _provenance(lambda provenance: provenance.parser_version)),
 )
 

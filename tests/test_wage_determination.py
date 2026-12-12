@@ -175,8 +175,8 @@ def _blank(*columns):
 
 
 def test_dump_tuple_columns_match_values():
-    assert len(test_wage_determination_tuple_columns) == len(test_wage_determination_tuple) == 36
-    assert len(set(test_wage_determination_tuple_columns)) == 36
+    assert len(test_wage_determination_tuple_columns) == len(test_wage_determination_tuple) == 38
+    assert len(set(test_wage_determination_tuple_columns)) == 38
     assert TUPLE_COLUMNS == test_wage_determination_tuple_columns
 
 
@@ -199,8 +199,8 @@ def test_dump_tuple_without_optional_values():
                  'location.zone.radius_max', 'job.subclassification', 'wage.fringe.percentage',
                  'wage.fringe.holidays', 'notes', 'location.county_fips', 'location.area',
                  'wage.fringe.periodic.day', 'wage.fringe.periodic.week', 'minimum_wages', 'restrictions',
-                 'verification', 'provenance.source_sha256', 'provenance.source_url', 'provenance.parser_version',
-                 'id'),
+                 'verification', 'provenance.source_sha256', 'provenance.source_url',
+                 'provenance.source_lines.first', 'provenance.source_lines.last', 'provenance.parser_version', 'id'),
         **{'wage.unit': 'hour'},
     )
 
@@ -249,7 +249,9 @@ def test_dump_tuple_provenance_digest_only():
     test_digest_only = deepcopy(test_wage_determination)
     test_digest_only['provenance'] = {'source_sha256': test_provenance['source_sha256']}
     wage_determination_tuple = WageDetermination(**test_digest_only).model_dump_tuple()
-    assert wage_determination_tuple == _expected_tuple(**_blank('provenance.source_url', 'provenance.parser_version'))
+    assert wage_determination_tuple == _expected_tuple(**_blank(
+        'provenance.source_url', 'provenance.source_lines.first', 'provenance.source_lines.last',
+        'provenance.parser_version'))
 
 
 def test_new_fields_default_to_none():
