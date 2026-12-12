@@ -1,0 +1,16 @@
+{
+  "name": "usdol-wage-determination-model",
+  "version": "0.7.0",
+  "private": true,
+  "description": "TypeScript types for USDOL prevailing wage determination records",
+  "license": "MIT",
+  "types": "wage-determination.d.ts",
+  "scripts": {
+    "generate": "node generate.mjs",
+    "test": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "json-schema-to-typescript": "^16.0.0",
+    "typescript": "^7.0.2"
+  }
+}

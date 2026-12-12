@@ -20,6 +20,19 @@ Pydantic model for USDOL prevailing wage determination records
 `model_dump_tuple` flattens a record into a tuple of strings for CSV, and `TUPLE_COLUMNS` names its columns in order: identity and dates first, then location, rate identifier, job, pay, notes, and last verification and provenance. Each period of `periodic` gets its own column holding the total for that period, and `minimum_wages` is one column holding a JSON array.
 
 
+## JSON Schema and TypeScript types
+
+`schema/wage-determination.json` is the JSON Schema of `WageDetermination`, written by `bin/write_json_schema.py`. `typescript/wage-determination.d.ts` holds TypeScript types generated from that schema with [json-schema-to-typescript](https://github.com/bcherny/json-schema-to-typescript). The package in `typescript/` is private and not published; its version matches the model's.
+
+```bash
+uv run bin/write_json_schema.py
+cd typescript && npm ci && npm run generate
+npm test                                # compiles test/records.ts, which assigns real records to the types, with tsc --noEmit
+```
+
+Both files are committed, and `.github/workflows/test.yml` and `tests/test_json_schema.py` fail when they are stale. Regenerate them after any change to a model's fields, descriptions or constraints.
+
+
 ## Scripts
 
 ```bash
