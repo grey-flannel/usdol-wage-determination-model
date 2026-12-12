@@ -1,7 +1,10 @@
 # USDOL Wage Determination Model
 
-Pydantic model for USDOL prevailing wage determination records
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![PyPI](https://img.shields.io/pypi/v/usdol-wage-determination-model?color=blue)](https://pypi.org/project/usdol-wage-determination-model/)
+[![npm](https://img.shields.io/npm/v/usdol-wage-determination-model?color=blue)](https://www.npmjs.com/package/usdol-wage-determination-model)
 
+Pydantic model for USDOL prevailing wage determination records
 
 ## Record shape
 
@@ -19,7 +22,6 @@ Pydantic model for USDOL prevailing wage determination records
 
 `model_dump_tuple` flattens a record into a tuple of strings for CSV, and `TUPLE_COLUMNS` names its columns in order: identity and dates first, then location, rate identifier, job, pay, notes, and last verification and provenance. Each period of `periodic` gets its own column holding the total for that period, and `minimum_wages` is one column holding a JSON array.
 
-
 ## JSON Schema and TypeScript types
 
 `schema/wage-determination.json` is the JSON Schema of `WageDetermination`, written by `bin/write_json_schema.py`. `typescript/wage-determination.d.ts` holds TypeScript types generated from that schema with [json-schema-to-typescript](https://github.com/bcherny/json-schema-to-typescript). The types describe records as published (serialized), which is narrower than what the Python model accepts: decimal fields are strings (`"46.50"`), coordinates are numbers and a zone `center` is a `Coordinate` object. `generate.mjs` does the narrowing and the schema file stays as the model writes it. The package in `typescript/` is published to npm as [`usdol-wage-determination-model`](https://www.npmjs.com/package/usdol-wage-determination-model) with the same version as the Python package: `import type { WageDetermination } from 'usdol-wage-determination-model'`.
@@ -31,7 +33,6 @@ npm test                                # compiles test/records.ts, which assign
 ```
 
 Both files are committed, and `.github/workflows/test.yml` and `tests/test_json_schema.py` fail when they are stale. Regenerate them after any change to a model's fields, descriptions or constraints.
-
 
 ## Scripts
 
@@ -49,7 +50,6 @@ git push --follow-tags
 
 Set the same version in `typescript/package.json` as in `pyproject.toml`. Pushing a version tag runs `.github/workflows/publish.yml`, which runs the checks for both languages, verifies the tag equals both versions, and then publishes to PyPI and to npm in two independent jobs, both using trusted publishing (OIDC, no stored credentials). `bin/publish.bash` publishes to PyPI manually from a local keyring token.
 
-
 ## Publishing setup
 
 PyPI: the project's trusted publisher is this repository, the workflow `publish.yml` and the GitHub environment `pypi`.
@@ -62,7 +62,6 @@ npm, one time, as the package owner:
 4. Optional: in the package's Settings, Publishing access, choose "Require two-factor authentication and disallow tokens". Trusted publishers are not affected.
 
 From then on a version tag publishes to npm with provenance, automatically. The workflow needs Node 22.14 or later and npm 11.5.1 or later; it uses Node 24.
-
 
 ## References
 
