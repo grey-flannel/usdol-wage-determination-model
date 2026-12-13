@@ -352,7 +352,7 @@ def test_bad_verification():
         test_bad['verification'] = level
         with raises(ValidationError) as error:
             WageDetermination(**test_bad)
-        check_error(error, "Input should be 'parsed', 'validated', 'sample_audited' or 'hand_checked'")
+        check_error(error, "Input should be 'parsed', 'validated', 'sample_audited', 'reviewed' or 'hand_checked'")
 
 
 def test_bad_minimum_wages():
@@ -415,4 +415,4 @@ def test_json_schema_new_constraints():
     percentage_pattern = definitions['Fringe']['properties']['percentage']['anyOf'][1]['pattern']
     assert re.fullmatch(percentage_pattern, '0.5925')
     assert not re.fullmatch(percentage_pattern, '0.12345')
-    assert definitions['Verification']['enum'] == ['parsed', 'validated', 'sample_audited', 'hand_checked']
+    assert definitions['Verification']['enum'] == ['parsed', 'validated', 'sample_audited', 'reviewed', 'hand_checked']

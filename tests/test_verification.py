@@ -2,26 +2,28 @@ from pytest import raises
 
 from usdol_wage_determination_model import Verification
 
-levels = [Verification.parsed, Verification.validated, Verification.sample_audited, Verification.hand_checked]
+levels = [Verification.parsed, Verification.validated, Verification.sample_audited, Verification.reviewed,
+          Verification.hand_checked]
 
 
 def test_values():
-    assert [v.value for v in Verification] == ['parsed', 'validated', 'sample_audited', 'hand_checked']
+    assert [v.value for v in Verification] == ['parsed', 'validated', 'sample_audited', 'reviewed', 'hand_checked']
     assert Verification('hand_checked') == 'hand_checked'
     assert str(Verification.sample_audited) == 'sample_audited'
 
 
 def test_ranks():
-    assert [v.rank for v in levels] == [0, 1, 2, 3]
+    assert [v.rank for v in levels] == [0, 1, 2, 3, 4]
 
 
 def test_order_is_by_level_not_alphabet():
     assert sorted(reversed(levels)) == levels
-    assert sorted(['hand_checked', 'parsed', 'validated', 'sample_audited']) != [v.value for v in levels]
+    assert sorted(['hand_checked', 'parsed', 'reviewed', 'validated', 'sample_audited']) != [v.value for v in levels]
     assert Verification.hand_checked > Verification.validated
     assert Verification.parsed < Verification.sample_audited
     assert Verification.hand_checked >= Verification.sample_audited
     assert not Verification.validated >= Verification.sample_audited
+    assert Verification.sample_audited < Verification.reviewed < Verification.hand_checked
     assert max(levels) == Verification.hand_checked
     assert min(levels) == Verification.parsed
 

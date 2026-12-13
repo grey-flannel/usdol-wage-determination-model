@@ -69,7 +69,7 @@ Optional:
 - `minimum_wages`: the minimums the document states, each an `order` such as `Executive Order 13658`, an hourly `rate` and `effective` dates. The published `rate` is kept as listed even when it is lower.
 - `restrictions`: free text limiting the whole decision ("Navajo Indian Reservation Only").
 - `notes`: footnotes, conditional premiums and any other source text the structured fields do not hold.
-- `verification`: `parsed`, `validated`, `sample_audited` or `hand_checked`. `Verification` values compare by that order, not alphabetically.
+- `verification`: `parsed`, `validated`, `sample_audited`, `reviewed` (every rate block of the record's document read against the source by one reader and confirmed by an independent second, either of which may be a model) or `hand_checked` (checked by a person). `Verification` values compare by that order, not alphabetically.
 - `provenance`: `source_sha256` of the source document, plus an optional `source_url`, `source_lines` (the first and last line of the document the record was read from, counted from 1) and `parser_version`.
 - `id`: a non-empty record identifier whose scheme the publisher sets.
 
