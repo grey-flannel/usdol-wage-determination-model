@@ -1,6 +1,6 @@
 {
   "name": "usdol-wage-determination-model",
-  "version": "0.9.1",
+  "version": "1.0.0",
   "description": "TypeScript types for USDOL prevailing wage determination records",
   "license": "MIT",
   "repository": {
