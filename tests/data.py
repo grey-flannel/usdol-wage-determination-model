@@ -31,6 +31,12 @@ test_periodic = [
     {'amount': '67.10', 'period': 'day'},
 ]
 
+# WV20260043 ELEV0010-003: 6% for 6 months to 5 years of service, 8% for 5 years or more
+test_vacation = [
+    {'service_months_min': 6, 'service_months_max': 60, 'percentage': '0.06'},
+    {'service_months_min': 60, 'percentage': '0.08'},
+]
+
 test_wage = {
     'currency': 'USD',
     'rate': '123.45',
@@ -139,6 +145,7 @@ test_wage_determination_tuple = (
     '''['Christmas Day', 'Day After Thanksgiving', 'Independence Day', '''
     ''''Labor Day', 'Martin Luther King Jr. Day', 'Memorial Day', '''
     '''"New Year's Day", 'Thanksgiving Day', 'Veterans Day']''',
+    '',
     '[{"order":"Executive Order 13658","rate":"13.65",'
     '"effective":{"start_date":"2026-05-11","end_date":"2026-12-31"}}]',
     'Extra context goes here',
@@ -182,6 +189,7 @@ test_wage_determination_tuple_columns = (
     'wage.fringe.periodic.week',
     'wage.fringe.periodic.month',
     'wage.fringe.holidays',
+    'wage.fringe.vacation',
     'minimum_wages',
     'notes',
     'verification',

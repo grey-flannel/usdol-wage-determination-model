@@ -120,3 +120,23 @@ export const zoned: WageDetermination = {
 
 // @ts-expect-error a published zone center is a Coordinate object, not a string
 export const stringCenter: NonNullable<NonNullable<WageDetermination['location']>['zone']>['center'] = '32.7,-117.1';
+
+export const withVacation: WageDetermination = {
+  ...withArea,
+  wage: {
+    currency: 'USD',
+    rate: '58.88',
+    fringe: {
+      fixed: '38.435',
+      vacation: [
+        { service_months_min: 6, service_months_max: 60, percentage: '0.06' },
+        { service_months_min: 60, percentage: '0.08' },
+      ],
+    },
+  },
+};
+
+type VacationTiers = NonNullable<NonNullable<WageDetermination['wage']>['fringe']['vacation']>;
+
+// @ts-expect-error a tier states where its service starts
+export const missingService: VacationTiers = [{ weeks: 1 }];

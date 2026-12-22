@@ -10,7 +10,7 @@ from pytest import raises
 from .common import check_error
 from .data import test_date_range, test_zone, test_location, test_job, test_wage, test_wage_determination
 from .data import bad_decision_numbers, bad_modification_numbers, test_wage_determination_tuple
-from .data import legacy_wage_determination_json, test_minimum_wage, test_provenance
+from .data import legacy_wage_determination_json, test_minimum_wage, test_provenance, test_vacation
 from .data import test_wage_determination_tuple_columns
 
 from usdol_wage_determination_model import TUPLE_COLUMNS, ConstructionType, Period, Verification, WageDetermination
@@ -175,8 +175,8 @@ def _blank(*columns):
 
 
 def test_dump_tuple_columns_match_values():
-    assert len(test_wage_determination_tuple_columns) == len(test_wage_determination_tuple) == 38
-    assert len(set(test_wage_determination_tuple_columns)) == 38
+    assert len(test_wage_determination_tuple_columns) == len(test_wage_determination_tuple) == 39
+    assert len(set(test_wage_determination_tuple_columns)) == 39
     assert TUPLE_COLUMNS == test_wage_determination_tuple_columns
 
 
@@ -228,6 +228,17 @@ def test_dump_tuple_periodic_totals_by_period():
         'wage.fringe.periodic.week': '450.00',
         'wage.fringe.periodic.month': '1200.0000',
     })
+
+
+def test_dump_tuple_vacation():
+    test_tiers = deepcopy(test_wage_determination)
+    test_tiers['wage']['fringe']['vacation'] = test_vacation
+    wage_determination = WageDetermination(**test_tiers)
+    assert wage_determination.model_dump_tuple() == _expected_tuple(**{
+        'wage.fringe.vacation': '[{"service_months_min":6,"service_months_max":60,"percentage":"0.06"},'
+                                '{"service_months_min":60,"percentage":"0.08"}]',
+    })
+    assert WageDetermination.model_validate_json(wage_determination.model_dump_json()) == wage_determination
 
 
 def test_dump_tuple_minimum_wages_in_order():

@@ -359,7 +359,7 @@ export interface Wage {
   fringe: Fringe;
 }
 /**
- * Fringe benefits: a fixed hourly amount, a percentage of the base rate, periodic amounts, plus paid holidays.
+ * Fringe benefits: a fixed hourly amount, percentage of the base rate, periodic amounts, holidays and vacation.
  */
 export interface Fringe {
   /**
@@ -380,6 +380,12 @@ export interface Fringe {
    * Paid holidays
    */
   holidays?: Holiday[];
+  /**
+   * Vacation that depends on length of service, in order of service, in addition to the other amounts; at most one tier applies to an employee, and service outside every tier has no vacation listed
+   *
+   * @minItems 1
+   */
+  vacation?: [VacationTier, ...VacationTier[]];
 }
 /**
  * Fringe amount paid once per day, week or month rather than per hour worked.
@@ -393,6 +399,35 @@ export interface PeriodicAmount {
    * Period the amount is paid for; hourly amounts belong in Fringe.fixed
    */
   period: "day" | "week" | "month";
+}
+/**
+ * Vacation earned by employees within a range of service: a percentage, an hourly amount, or paid time off.
+ */
+export interface VacationTier {
+  /**
+   * Months of service at which the tier starts, inclusive; 0 when it applies from hire
+   */
+  service_months_min: number;
+  /**
+   * Months of service at which the tier ends, exclusive; omitted when it has no upper limit
+   */
+  service_months_max?: number;
+  /**
+   * Vacation credit as a fraction of the base rate, e.g. 0.08 for 8% (decimal string, e.g. "46.50")
+   */
+  percentage?: string;
+  /**
+   * Vacation credit in currency per hour (decimal string, e.g. "46.50")
+   */
+  fixed?: string;
+  /**
+   * Weeks of paid vacation per year, added to any days
+   */
+  weeks?: number;
+  /**
+   * Days of paid vacation per year, added to any weeks
+   */
+  days?: number;
 }
 /**
  * Hourly minimum wage that a wage determination states under an order or law, for a period of dates.

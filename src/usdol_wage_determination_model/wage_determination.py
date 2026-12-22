@@ -14,9 +14,10 @@ from .minimum_wage import MinimumWage
 from .period import Period
 from .provenance import Provenance
 from .verification import Verification
-from .wage import Wage
+from .wage import VacationTier, Wage
 
 _minimum_wages_adapter = TypeAdapter(list[MinimumWage])
+_vacation_adapter = TypeAdapter(list[VacationTier])
 
 
 class WageDetermination(BaseModel):
@@ -93,7 +94,7 @@ class WageDetermination(BaseModel):
         """Flatten the record into a tuple of strings in `TUPLE_COLUMNS` order, with missing values as empty strings.
 
         Periodic fringe amounts become one column per period (day, week, month), summed when a period repeats.
-        Minimum wages become one column holding a JSON array.
+        Minimum wages and vacation tiers each become one column holding a JSON array.
         """
         return tuple(get(self) for _, get in _TUPLE_GETTERS)
 
@@ -122,6 +123,11 @@ def _periodic(period):
 def _holidays(w) -> str:
     holidays = w.wage.fringe.holidays if w.wage else None
     return str(sorted(str(h) for h in holidays)) if holidays is not None else ''
+
+
+def _vacation(w) -> str:
+    vacation = w.wage.fringe.vacation if w.wage else None
+    return _vacation_adapter.dump_json(vacation, exclude_none=True).decode() if vacation else ''
 
 
 def _minimum_wages(w) -> str:
@@ -165,6 +171,7 @@ _TUPLE_GETTERS = (
     ('wage.fringe.periodic.week', _periodic(Period.week)),
     ('wage.fringe.periodic.month', _periodic(Period.month)),
     ('wage.fringe.holidays', _holidays),
+    ('wage.fringe.vacation', _vacation),
     ('minimum_wages', _minimum_wages),
     ('notes', lambda w: _str(w.notes)),
     ('verification', lambda w: _str(w.verification)),

@@ -12,7 +12,7 @@ import { compile } from 'json-schema-to-typescript';
 const SCHEMA_PATH = new URL('../schema/wage-determination.json', import.meta.url);
 const OUTPUT_PATH = new URL('./wage-determination.d.ts', import.meta.url);
 
-const EXPECTED = { decimals: 5, coordinateValues: 2, objectAlternatives: 1 };
+const EXPECTED = { decimals: 7, coordinateValues: 2, objectAlternatives: 1 };
 const matched = { decimals: 0, coordinateValues: 0, objectAlternatives: 0 };
 const DECIMAL_NOTE = ' (decimal string, e.g. "46.50")';
 

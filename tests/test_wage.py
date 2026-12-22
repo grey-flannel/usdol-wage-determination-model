@@ -9,9 +9,9 @@ from pydantic import ValidationError
 from pytest import raises
 
 from .common import check_error
-from .data import test_periodic, test_wage
+from .data import test_periodic, test_vacation, test_wage
 
-from usdol_wage_determination_model import Fringe, Holiday, Period, PeriodicAmount, Wage
+from usdol_wage_determination_model import Fringe, Holiday, Period, PeriodicAmount, VacationTier, Wage
 
 
 def test_basic_values():
@@ -398,6 +398,92 @@ def test_bad_fringe_periodic():
     for periodic, message in bad_periodics:
         test_bad_fringe = deepcopy(test_wage)
         test_bad_fringe['fringe'] = {'fixed': '0.70', 'periodic': periodic}
+        with raises(ValidationError) as error:
+            Wage(**test_bad_fringe)
+        check_error(error, message)
+
+
+def test_fringe_vacation_round_trip():
+    test_tiers = deepcopy(test_wage)
+    test_tiers['fringe']['vacation'] = test_vacation
+    wage = Wage(**test_tiers)
+    assert wage.fringe.vacation[0] == VacationTier(
+        service_months_min=6, service_months_max=60, percentage=Decimal('0.06'))
+    assert wage.fringe.vacation[1].service_months_max is None
+    dumped = json.loads(wage.model_dump_json(exclude_none=True))
+    assert dumped['fringe']['vacation'] == test_vacation
+    assert Wage(**dumped) == wage
+
+
+def test_fringe_vacation_omitted_when_absent():
+    fringe = Fringe(fixed='0.70')
+    assert fringe.vacation is None
+    assert 'vacation' not in json.loads(fringe.model_dump_json())
+    assert 'vacation' not in fringe.model_dump()
+
+
+def test_fringe_vacation_published_forms():
+    published_vacations = (
+        # NY20260020 ELEV0001-002: three percentages
+        [{'service_months_min': 0, 'service_months_max': 60, 'percentage': '0.04'},
+         {'service_months_min': 60, 'service_months_max': 180, 'percentage': '0.06'},
+         {'service_months_min': 180, 'percentage': '0.08'}],
+        # OH20260102 ELEC0038-004: weeks
+        [{'service_months_min': 12, 'service_months_max': 24, 'weeks': 1}, {'service_months_min': 24, 'weeks': 2}],
+        # OH20260001 PAIN0639-001: days
+        [{'service_months_min': 12, 'service_months_max': 24, 'days': 5},
+         {'service_months_min': 24, 'service_months_max': 120, 'days': 10},
+         {'service_months_min': 120, 'service_months_max': 240, 'days': 15},
+         {'service_months_min': 240, 'days': 20}],
+        # NY20260025 TEAM0456-001, in part: weeks and days together
+        [{'service_months_min': 192, 'service_months_max': 204, 'weeks': 3, 'days': 1},
+         {'service_months_min': 204, 'service_months_max': 216, 'weeks': 3, 'days': 2}],
+        # SUCA1985: currency per hour
+        [{'service_months_min': 0, 'service_months_max': 12, 'fixed': '0.80'},
+         {'service_months_min': 12, 'service_months_max': 60, 'fixed': '1.13'},
+         {'service_months_min': 60, 'service_months_max': 120, 'fixed': '1.48'},
+         {'service_months_min': 120, 'fixed': '1.83'}],
+        # A gap in service is allowed
+        [{'service_months_min': 0, 'service_months_max': 6, 'days': 1}, {'service_months_min': 12, 'days': 5}],
+    )
+    for vacation in published_vacations:
+        fringe = Fringe(fixed='0.70', vacation=vacation)
+        assert json.loads(fringe.model_dump_json(exclude_none=True))['vacation'] == vacation
+
+
+def test_bad_fringe_vacation():
+    one_benefit = 'Value error, Exactly one of percentage, fixed, or weeks and days must be provided.'
+    order = 'Value error, Vacation tiers must be in order of service and must not overlap.'
+    bad_vacations = (
+        (None, 'Input should be a valid list'),
+        ([], 'List should have at least 1 item after validation, not 0'),
+        ([{'percentage': '0.06'}], 'Field required'),
+        ([{'service_months_min': -1, 'weeks': 1}], 'Input should be greater than or equal to 0'),
+        ([{'service_months_min': 1.5, 'weeks': 1}], 'Input should be a valid integer'),
+        ([{'service_months_min': 0, 'service_months_max': 0, 'weeks': 1}], 'Input should be greater than 0'),
+        ([{'service_months_min': 12, 'service_months_max': 12, 'weeks': 1}],
+         'Value error, Maximum service of 12 months must be greater than minimum service of 12 months'),
+        ([{'service_months_min': 12, 'service_months_max': 6, 'weeks': 1}],
+         'Value error, Maximum service of 6 months must be greater than minimum service of 12 months'),
+        ([{'service_months_min': 12, 'weeks': 0}], 'Input should be greater than 0'),
+        ([{'service_months_min': 12, 'days': 0}], 'Input should be greater than 0'),
+        ([{'service_months_min': 12, 'percentage': '0'}], 'Input should be greater than 0.0'),
+        ([{'service_months_min': 12, 'percentage': '0.06001'}],
+         'Decimal input should have no more than 4 decimal places'),
+        ([{'service_months_min': 12, 'fixed': '0'}], 'Input should be greater than 0.0'),
+        ([{'service_months_min': 12}], one_benefit),
+        ([{'service_months_min': 12, 'percentage': '0.06', 'fixed': '0.80'}], one_benefit),
+        ([{'service_months_min': 12, 'percentage': '0.06', 'days': 5}], one_benefit),
+        ([{'service_months_min': 12, 'fixed': '0.80', 'weeks': 1, 'days': 5}], one_benefit),
+        ([{'service_months_min': 60, 'weeks': 2}, {'service_months_min': 12, 'service_months_max': 60, 'weeks': 1}],
+         order),
+        ([{'service_months_min': 12, 'weeks': 1}, {'service_months_min': 60, 'weeks': 2}], order),
+        ([{'service_months_min': 12, 'service_months_max': 61, 'weeks': 1}, {'service_months_min': 60, 'weeks': 2}],
+         order),
+    )
+    for vacation, message in bad_vacations:
+        test_bad_fringe = deepcopy(test_wage)
+        test_bad_fringe['fringe'] = {'fixed': '0.70', 'vacation': vacation}
         with raises(ValidationError) as error:
             Wage(**test_bad_fringe)
         check_error(error, message)

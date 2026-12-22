@@ -11,6 +11,7 @@ from .provenance import Provenance as Provenance
 from .verification import Verification as Verification
 from .wage import Fringe as Fringe
 from .wage import PeriodicAmount as PeriodicAmount
+from .wage import VacationTier as VacationTier
 from .wage import Wage as Wage
 from .zone import Zone as Zone
 

@@ -65,7 +65,8 @@ Required:
 
 Optional:
 
-- `wage`: `rate` per `unit` (`hour`, the default and left out of output, or `day`), a `currency` (default `USD`), and a `fringe` of a `fixed` hourly amount, a `percentage` of the rate as a fraction to four places (`0.5925`), `periodic` amounts paid per `day`, `week` or `month`, and paid `holidays`. A fringe needs at least one of `fixed`, `percentage` or `periodic`. Holidays are the `Holiday` enum values and are written in calendar order.
+- `wage`: `rate` per `unit` (`hour`, the default and left out of output, or `day`), a `currency` (default `USD`), and a `fringe` of a `fixed` hourly amount, a `percentage` of the rate as a fraction to four places (`0.5925`), `periodic` amounts paid per `day`, `week` or `month`, paid `holidays`, and `vacation` tiers by length of service. A fringe needs at least one of `fixed`, `percentage` or `periodic`. Holidays are the `Holiday` enum values and are written in calendar order.
+  - Each `vacation` tier has a `service_months_min` (inclusive), an optional `service_months_max` (exclusive), and one kind of benefit: a `percentage` of the rate, a `fixed` hourly amount, or `weeks` and/or `days` off per year. Tiers are in order of service and don't overlap. At most one applies to an employee, in addition to the other fringe amounts, so `percentage` on the fringe itself is only for a credit everyone gets.
 - `minimum_wages`: the minimums the document states, each an `order` such as `Executive Order 13658`, an hourly `rate` and `effective` dates. The published `rate` is kept as listed even when it is lower.
 - `restrictions`: free text limiting the whole decision ("Navajo Indian Reservation Only").
 - `notes`: footnotes, conditional premiums and any other source text the structured fields do not hold.
@@ -73,7 +74,7 @@ Optional:
 - `provenance`: `source_sha256` of the source document, plus an optional `source_url`, `source_lines` (the first and last line of the document the record was read from, counted from 1) and `parser_version`.
 - `id`: a non-empty record identifier whose scheme the publisher sets.
 
-`model_dump_tuple` flattens a record into a tuple of strings for CSV, and `TUPLE_COLUMNS` names its columns in order: identity and dates first, then location, rate identifier, job, pay, notes, and last verification and provenance. Each period of `periodic` gets its own column holding the total for that period, and `minimum_wages` is one column holding a JSON array.
+`model_dump_tuple` flattens a record into a tuple of strings for CSV, and `TUPLE_COLUMNS` names its columns in order: identity and dates first, then location, rate identifier, job, pay, notes, and last verification and provenance. Each period of `periodic` gets its own column holding the total for that period, and `minimum_wages` and `wage.fringe.vacation` are each one column holding a JSON array.
 
 ## JSON Schema and TypeScript types
 
