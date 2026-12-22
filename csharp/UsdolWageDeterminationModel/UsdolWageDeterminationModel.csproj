@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>GreyFlannel.UsdolWageDeterminationModel</AssemblyName>
+    <RootNamespace>GreyFlannel.UsdolWageDeterminationModel</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Enum members are named for their values and carry no comment -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <PackageId>GreyFlannel.UsdolWageDeterminationModel</PackageId>
+    <!-- The publish workflow sets the version from the release tag -->
+    <Version>0.0.0-local</Version>
+    <Authors>Grey Flannel Consulting</Authors>
+    <Description>C# types for USDOL prevailing wage determination records</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/grey-flannel/usdol-wage-determination-model</RepositoryUrl>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+</Project>

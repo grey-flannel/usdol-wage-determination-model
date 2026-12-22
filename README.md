@@ -4,7 +4,7 @@
 [![PyPI](https://img.shields.io/pypi/v/usdol-wage-determination-model?color=blue)](https://pypi.org/project/usdol-wage-determination-model/)
 [![npm](https://img.shields.io/npm/v/usdol-wage-determination-model?color=blue)](https://www.npmjs.com/package/usdol-wage-determination-model)
 
-Pydantic models for USDOL Davis-Bacon prevailing wage determination records, as published on [SAM.gov](https://sam.gov/search/?index=dbra), with a JSON Schema and TypeScript types generated from them.
+Pydantic models for USDOL Davis-Bacon prevailing wage determination records, as published on [SAM.gov](https://sam.gov/search/?index=dbra), with a JSON Schema and TypeScript, C#, Java and Go types generated from them.
 
 ## Installation
 
@@ -19,6 +19,12 @@ TypeScript types only, no runtime code:
 ```bash
 npm install --save-dev usdol-wage-determination-model
 ```
+
+C#, Java and Go types, each with its own README:
+
+- [C#](csharp/README.md): `dotnet add package GreyFlannel.UsdolWageDeterminationModel`, from the first release after 1.1.0
+- [Go](go/README.md): `go get github.com/grey-flannel/usdol-wage-determination-model/go`, from the first release after 1.1.0
+- [Java](java/README.md): built from source, not published
 
 ## Usage
 
@@ -88,6 +94,19 @@ npm test                                # compiles test/records.ts, which assign
 
 Both files are committed, and `.github/workflows/test.yml` and `tests/test_json_schema.py` fail when they are stale. Regenerate them after any change to a model's fields, descriptions or constraints.
 
+## C#, Java and Go types
+
+`bin/write_bindings.py` writes the types in `csharp/`, `java/` and `go/` from the JSON Schema, using only the standard library. Like the TypeScript types, they describe records as published. Unlike them, `currency` is a plain string. All three write `"unit": "hour"`, which published records leave out.
+
+```bash
+uv run bin/write_bindings.py
+dotnet test csharp/Tests                # each reads and rewrites tests/records.jsonl and compares the JSON
+(cd java && mvn test)
+(cd go && go test ./...)
+```
+
+Set `RECORDS` to the absolute path of an uncompressed `.jsonl` file to run the same check on a whole published file. The generated files are committed, and `tests/test_bindings.py` fails when they are stale.
+
 ## Development
 
 ```bash
@@ -96,7 +115,7 @@ bin/test.bash                           # safety scan, ruff, flake8, bandit and 
 
 `safety scan` needs an interactive login, so CI runs the other checks without it.
 
-To release, bump the version, set the same version in `typescript/package.json`, and push a signed tag named for the bare version:
+To release, bump the version, set the same version in `typescript/package.json`, `java/pom.xml` and `java/README.md`, and push a signed tag named for the bare version:
 
 ```bash
 uv version --bump patch
@@ -105,11 +124,11 @@ git tag -s "$(uv version --short)" -m "One-line summary of the release."
 git push --follow-tags
 ```
 
-The tag runs `.github/workflows/publish.yml`, which reruns the checks for both languages, verifies the tag equals both versions, and then publishes to PyPI and to npm in two independent jobs, both using trusted publishing (OIDC, no stored credentials). `bin/publish.bash` publishes to PyPI manually from a local keyring token.
+The tag runs `.github/workflows/publish.yml`, which reruns the Python and TypeScript checks, verifies the tag equals both versions, and then publishes to PyPI, npm and NuGet and tags the Go module (`go/v1.2.0` for `1.2.0`) in four independent jobs. The registries use trusted publishing (OIDC, no stored credentials). The NuGet and Go jobs run their own tests first, and NuGet takes its version from the tag. `bin/publish.bash` publishes to PyPI manually from a local keyring token.
 
 ## Publishing setup
 
-This is done, and is kept here for re-creating it.
+PyPI and npm are done, and are kept here for re-creating them. NuGet is still to do.
 
 PyPI: the project's trusted publisher is this repository, the workflow `publish.yml` and the GitHub environment `pypi`.
 
@@ -121,6 +140,13 @@ npm, as the package owner:
 1. Optional: in the package's Settings, Publishing access, choose "Require two-factor authentication and disallow tokens". Trusted publishers are not affected.
 
 From then on a version tag publishes to npm with provenance. The workflow needs Node 22.14 or later and npm 11.5.1 or later; it uses Node 24.
+
+NuGet, as the package owner, before the first release that includes it:
+
+1. In the repository settings on GitHub, create an environment named `nuget` with a variable (not a secret) `NUGET_USER` holding the nuget.org profile name.
+1. On nuget.org, under the account menu, Trusted Publishing, add a policy for GitHub Actions with repository owner `grey-flannel`, repository `usdol-wage-determination-model`, workflow file `publish.yml` and environment `nuget`. Let it publish new packages as well as new versions. NuGet's documentation implies that a policy can create a package but doesn't say so outright.
+
+Java isn't published: Maven Central requires a stored token and a signing key.
 
 ## References
 
