@@ -22,8 +22,8 @@ npm install --save-dev usdol-wage-determination-model
 
 C#, Java and Go types, each with its own README:
 
-- [C#](csharp/README.md): `dotnet add package GreyFlannel.UsdolWageDeterminationModel`, from the first release after 1.1.0
-- [Go](go/README.md): `go get github.com/grey-flannel/usdol-wage-determination-model/go`, from the first release after 1.1.0
+- [C#](csharp/README.md): `dotnet add package GreyFlannel.UsdolWageDeterminationModel`
+- [Go](go/README.md): `go get github.com/grey-flannel/usdol-wage-determination-model/go`
 - [Java](java/README.md): built from source, not published
 
 ## Usage
@@ -128,7 +128,7 @@ The tag runs `.github/workflows/publish.yml`, which reruns the Python and TypeSc
 
 ## Publishing setup
 
-PyPI and npm are done, and are kept here for re-creating them. NuGet is still to do.
+The one-time setup behind the publish jobs, for re-creating it.
 
 PyPI: the project's trusted publisher is this repository, the workflow `publish.yml` and the GitHub environment `pypi`.
 
@@ -141,12 +141,10 @@ npm, as the package owner:
 
 From then on a version tag publishes to npm with provenance. The workflow needs Node 22.14 or later and npm 11.5.1 or later; it uses Node 24.
 
-NuGet, as the package owner, before the first release that includes it:
+NuGet, as the package owner:
 
 1. In the repository settings on GitHub, create an environment named `nuget` with a variable (not a secret) `NUGET_USER` holding the nuget.org profile name.
-1. On nuget.org, under the account menu, Trusted Publishing, add a policy for GitHub Actions with repository owner `grey-flannel`, repository `usdol-wage-determination-model`, workflow file `publish.yml` and environment `nuget`. Let it publish new packages as well as new versions. NuGet's documentation implies that a policy can create a package but doesn't say so outright.
-
-Java isn't published: Maven Central requires a stored token and a signing key.
+1. On nuget.org, under the account menu, Trusted Publishing, add a policy for GitHub Actions with repository owner `grey-flannel`, repository `usdol-wage-determination-model`, workflow file `publish.yml` and environment `nuget`. Let it publish new packages as well as new versions, so that it can create the package.
 
 ## References
 
