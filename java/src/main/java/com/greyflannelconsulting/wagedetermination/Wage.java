@@ -9,29 +9,30 @@ import java.math.BigDecimal;
 
 /**
  * Base wage rate and its fringe benefits.
+ *
+ * @param currency Currency code of the rate and fixed fringe
+ * @param rate Base rate per unit (a decimal string in the JSON, e.g. "46.50")
+ * @param unit Period the base rate is quoted for: hour, or day for rates quoted per day; omitted from serialized output
+ * when hour
+ * @param fringe Fringe benefits paid in addition to the base rate
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record Wage(
-    /**
-     * Currency code of the rate and fixed fringe
-     */
     @JsonProperty("currency") String currency,
-    /**
-     * Base rate per unit (a decimal string in the JSON, e.g. "46.50")
-     */
     @JsonProperty(value = "rate", required = true) @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal rate,
-    /**
-     * Period the base rate is quoted for: hour, or day for rates quoted per day; omitted from serialized output when
-     * hour
-     */
     @JsonProperty("unit") WageUnit unit,
-    /**
-     * Fringe benefits paid in addition to the base rate
-     */
     @JsonProperty(value = "fringe", required = true) Fringe fringe
 ) {
-    /** Sets the default of each missing component that has one. */
+    /**
+     * Sets the default of each missing component that has one.
+     *
+     * @param currency Currency code of the rate and fixed fringe
+     * @param rate Base rate per unit (a decimal string in the JSON, e.g. "46.50")
+     * @param unit Period the base rate is quoted for: hour, or day for rates quoted per day; omitted from serialized
+     * output when hour
+     * @param fringe Fringe benefits paid in addition to the base rate
+     */
     public Wage {
         currency = currency == null ? "USD" : currency;
         unit = unit == null ? WageUnit.HOUR : unit;

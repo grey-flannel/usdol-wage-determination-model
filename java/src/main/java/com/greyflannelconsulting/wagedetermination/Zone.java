@@ -7,24 +7,25 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
  * Distance band (radius_min to radius_max, in miles) around a center coordinate, used for zone-based rates.
+ *
+ * @param center Center coordinate the radii are measured from
+ * @param radiusMin Inner radius of the band, in miles
+ * @param radiusMax Outer radius of the band, in miles
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record Zone(
-    /**
-     * Center coordinate the radii are measured from
-     */
     @JsonProperty(value = "center", required = true) Coordinate center,
-    /**
-     * Inner radius of the band, in miles
-     */
     @JsonProperty("radius_min") Double radiusMin,
-    /**
-     * Outer radius of the band, in miles
-     */
     @JsonProperty("radius_max") Double radiusMax
 ) {
-    /** Sets the default of each missing component that has one. */
+    /**
+     * Sets the default of each missing component that has one.
+     *
+     * @param center Center coordinate the radii are measured from
+     * @param radiusMin Inner radius of the band, in miles
+     * @param radiusMax Outer radius of the band, in miles
+     */
     public Zone {
         radiusMin = radiusMin == null ? 0.0 : radiusMin;
     }

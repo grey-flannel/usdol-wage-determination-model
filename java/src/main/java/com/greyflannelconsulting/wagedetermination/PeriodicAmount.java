@@ -9,17 +9,14 @@ import java.math.BigDecimal;
 
 /**
  * Fringe amount paid once per day, week or month rather than per hour worked.
+ *
+ * @param amount Amount in currency per period (a decimal string in the JSON, e.g. "46.50")
+ * @param period Period the amount is paid for; hourly amounts belong in Fringe.fixed
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record PeriodicAmount(
-    /**
-     * Amount in currency per period (a decimal string in the JSON, e.g. "46.50")
-     */
     @JsonProperty(value = "amount", required = true) @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal amount,
-    /**
-     * Period the amount is paid for; hourly amounts belong in Fringe.fixed
-     */
     @JsonProperty(value = "period", required = true) PeriodicAmountPeriod period
 ) {
 }

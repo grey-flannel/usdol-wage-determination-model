@@ -9,33 +9,23 @@ import java.math.BigDecimal;
 
 /**
  * Vacation earned by employees within a range of service: a percentage, an hourly amount, or paid time off.
+ *
+ * @param serviceMonthsMin Months of service at which the tier starts, inclusive; 0 when it applies from hire
+ * @param serviceMonthsMax Months of service at which the tier ends, exclusive; omitted when it has no upper limit
+ * @param percentage Vacation credit as a fraction of the base rate, e.g. 0.08 for 8% (a decimal string in the JSON,
+ * e.g. "46.50")
+ * @param fixed Vacation credit in currency per hour (a decimal string in the JSON, e.g. "46.50")
+ * @param weeks Weeks of paid vacation per year, added to any days
+ * @param days Days of paid vacation per year, added to any weeks
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record VacationTier(
-    /**
-     * Months of service at which the tier starts, inclusive; 0 when it applies from hire
-     */
     @JsonProperty(value = "service_months_min", required = true) int serviceMonthsMin,
-    /**
-     * Months of service at which the tier ends, exclusive; omitted when it has no upper limit
-     */
     @JsonProperty("service_months_max") Integer serviceMonthsMax,
-    /**
-     * Vacation credit as a fraction of the base rate, e.g. 0.08 for 8% (a decimal string in the JSON, e.g. "46.50")
-     */
     @JsonProperty("percentage") @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal percentage,
-    /**
-     * Vacation credit in currency per hour (a decimal string in the JSON, e.g. "46.50")
-     */
     @JsonProperty("fixed") @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal fixed,
-    /**
-     * Weeks of paid vacation per year, added to any days
-     */
     @JsonProperty("weeks") Integer weeks,
-    /**
-     * Days of paid vacation per year, added to any weeks
-     */
     @JsonProperty("days") Integer days
 ) {
 }

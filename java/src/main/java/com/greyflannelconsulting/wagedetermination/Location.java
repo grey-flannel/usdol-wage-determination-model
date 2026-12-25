@@ -7,30 +7,21 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
  * Place a wage determination applies to: a state and county, optionally narrowed to an area or a zone.
+ *
+ * @param state Two-letter USPS code of a US state, DC or territory
+ * @param county County name, or the equivalent: parish, borough, census area, independent city
+ * @param countyFips Five-digit FIPS code of the county or equivalent: two-digit state code, three-digit county code
+ * @param area Part of the county the rate is limited to, as the document words it, e.g. north of the 63rd parallel,
+ * City of Hartford, within 25 miles of Los Angeles
+ * @param zone Distance band from a center coordinate, for zone-based rates
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record Location(
-    /**
-     * Two-letter USPS code of a US state, DC or territory
-     */
     @JsonProperty(value = "state", required = true) String state,
-    /**
-     * County name, or the equivalent: parish, borough, census area, independent city
-     */
     @JsonProperty(value = "county", required = true) String county,
-    /**
-     * Five-digit FIPS code of the county or equivalent: two-digit state code, three-digit county code
-     */
     @JsonProperty("county_fips") String countyFips,
-    /**
-     * Part of the county the rate is limited to, as the document words it, e.g. north of the 63rd parallel, City of
-     * Hartford, within 25 miles of Los Angeles
-     */
     @JsonProperty("area") String area,
-    /**
-     * Distance band from a center coordinate, for zone-based rates
-     */
     @JsonProperty("zone") Zone zone
 ) {
 }

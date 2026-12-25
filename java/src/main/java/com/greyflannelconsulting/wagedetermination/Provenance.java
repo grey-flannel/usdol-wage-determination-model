@@ -8,26 +8,19 @@ import java.util.List;
 
 /**
  * Where a record came from: the source document and the software that produced the record.
+ *
+ * @param sourceSha256 SHA-256 digest of the source document text, as 64 lowercase hex digits
+ * @param sourceUrl URL the source document was retrieved from, if it was retrieved from one
+ * @param sourceLines First and last line of the source document, counted from 1, that the record was read from: its
+ * rate block, with the block's footnotes
+ * @param parserVersion Name or version of the parser that produced the record
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record Provenance(
-    /**
-     * SHA-256 digest of the source document text, as 64 lowercase hex digits
-     */
     @JsonProperty(value = "source_sha256", required = true) String sourceSha256,
-    /**
-     * URL the source document was retrieved from, if it was retrieved from one
-     */
     @JsonProperty("source_url") String sourceUrl,
-    /**
-     * First and last line of the source document, counted from 1, that the record was read from: its rate block, with
-     * the block's footnotes
-     */
     @JsonProperty("source_lines") List<Integer> sourceLines,
-    /**
-     * Name or version of the parser that produced the record
-     */
     @JsonProperty("parser_version") String parserVersion
 ) {
 }

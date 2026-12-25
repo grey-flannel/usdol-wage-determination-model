@@ -10,31 +10,22 @@ import java.util.List;
 
 /**
  * Fringe benefits: a fixed hourly amount, percentage of the base rate, periodic amounts, holidays and vacation.
+ *
+ * @param fixed Fringe benefits in currency per hour (a decimal string in the JSON, e.g. "46.50")
+ * @param percentage Fringe benefits as a fraction of the base rate, e.g. 0.5925 for 59.25% (a decimal string in the
+ * JSON, e.g. "46.50")
+ * @param periodic Amounts paid per day, week or month in addition to the hourly fringe, in source order
+ * @param holidays Paid holidays
+ * @param vacation Vacation that depends on length of service, in order of service, in addition to the other amounts; at
+ * most one tier applies to an employee, and service outside every tier has no vacation listed
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record Fringe(
-    /**
-     * Fringe benefits in currency per hour (a decimal string in the JSON, e.g. "46.50")
-     */
     @JsonProperty("fixed") @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal fixed,
-    /**
-     * Fringe benefits as a fraction of the base rate, e.g. 0.5925 for 59.25% (a decimal string in the JSON, e.g.
-     * "46.50")
-     */
     @JsonProperty("percentage") @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal percentage,
-    /**
-     * Amounts paid per day, week or month in addition to the hourly fringe, in source order
-     */
     @JsonProperty("periodic") List<PeriodicAmount> periodic,
-    /**
-     * Paid holidays
-     */
     @JsonProperty("holidays") List<Holiday> holidays,
-    /**
-     * Vacation that depends on length of service, in order of service, in addition to the other amounts; at most one
-     * tier applies to an employee, and service outside every tier has no vacation listed
-     */
     @JsonProperty("vacation") List<VacationTier> vacation
 ) {
 }

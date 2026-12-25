@@ -9,20 +9,22 @@ import java.time.LocalDate;
 
 /**
  * Inclusive range of dates, open-ended when no end date is given.
+ *
+ * @param startDate First date of the range
+ * @param endDate Last date of the range; defaults to the maximum date (open-ended)
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record DateRange(
-    /**
-     * First date of the range
-     */
     @JsonProperty(value = "start_date", required = true) @JsonFormat(shape = JsonFormat.Shape.STRING) LocalDate startDate,
-    /**
-     * Last date of the range; defaults to the maximum date (open-ended)
-     */
     @JsonProperty("end_date") @JsonFormat(shape = JsonFormat.Shape.STRING) LocalDate endDate
 ) {
-    /** Sets the default of each missing component that has one. */
+    /**
+     * Sets the default of each missing component that has one.
+     *
+     * @param startDate First date of the range
+     * @param endDate Last date of the range; defaults to the maximum date (open-ended)
+     */
     public DateRange {
         endDate = endDate == null ? LocalDate.parse("9999-12-31") : endDate;
     }

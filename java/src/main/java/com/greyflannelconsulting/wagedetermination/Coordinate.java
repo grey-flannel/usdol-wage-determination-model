@@ -7,17 +7,14 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
  * Coordinate
+ *
+ * @param latitude Latitude
+ * @param longitude Longitude
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record Coordinate(
-    /**
-     * Latitude
-     */
     @JsonProperty(value = "latitude", required = true) double latitude,
-    /**
-     * Longitude
-     */
     @JsonProperty(value = "longitude", required = true) double longitude
 ) {
 }

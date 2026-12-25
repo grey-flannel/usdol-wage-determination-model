@@ -7,17 +7,14 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
  * Job classification and optional subclassification, as listed in the wage determination.
+ *
+ * @param classification Job classification as listed in the wage determination
+ * @param subclassification Job subclassification as listed in the wage determination
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record Job(
-    /**
-     * Job classification as listed in the wage determination
-     */
     @JsonProperty(value = "classification", required = true) String classification,
-    /**
-     * Job subclassification as listed in the wage determination
-     */
     @JsonProperty("subclassification") String subclassification
 ) {
 }

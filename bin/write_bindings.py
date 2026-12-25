@@ -7,6 +7,7 @@ silently produce a wrong type.
 import json
 import re
 import textwrap
+from collections.abc import Sequence
 from dataclasses import dataclass
 from html import escape
 from pathlib import Path
@@ -208,9 +209,15 @@ def java_constant(value: str) -> str:
     return '_'.join(re.findall(r'[A-Z][a-z0-9]*', pascal(value))).upper()
 
 
-def java_doc(text: str, indent: str = '') -> list[str]:
-    """Return a Javadoc comment."""
-    return [f'{indent}/**', *wrap(escape(text, quote=False), f'{indent} * '), f'{indent} */']
+def java_doc(text: str, fields: Sequence[Field] = (), indent: str = '') -> list[str]:
+    """Return a Javadoc comment. A record's components are its fields: Javadoc ignores comments on the components."""
+    prefix = f'{indent} * '
+    lines = [f'{indent}/**', *wrap(escape(text, quote=False), prefix)]
+    if fields:
+        lines.append(prefix.rstrip())
+    for field in fields:
+        lines += wrap(f'@param {camel(field.name)} {escape(field.description, quote=False)}', prefix)
+    return [*lines, f'{indent} */']
 
 
 def java_component(field: Field) -> str:
@@ -223,8 +230,7 @@ def java_component(field: Field) -> str:
     required = ', required = true' if field.required else ''
     value = f'value = "{field.name}"{required}' if required else f'"{field.name}"'
     shape = '@JsonFormat(shape = JsonFormat.Shape.STRING) ' if field.kind in ('decimal', 'date') else ''
-    return '\n'.join([*java_doc(field.description, '    '),
-                      f'    @JsonProperty({value}) {shape}{type_name} {camel(field.name)}'])
+    return f'    @JsonProperty({value}) {shape}{type_name} {camel(field.name)}'
 
 
 def java_default(field: Field) -> str:
@@ -251,11 +257,11 @@ def write_java(models: list[Model], enums: list[Enumeration]) -> dict[Path, str]
     files = {}
     for model in models:
         defaults = [java_default(field) for field in model.fields if field.default is not None]
-        body = [*java_doc(model.description), '@JsonIgnoreProperties(ignoreUnknown = true)',
+        body = [*java_doc(model.description, model.fields), '@JsonIgnoreProperties(ignoreUnknown = true)',
                 '@JsonInclude(JsonInclude.Include.NON_NULL)', f'public record {model.name}(',
                 ',\n'.join(java_component(field) for field in model.fields), ') {']
         if defaults:
-            body += ['    /** Sets the default of each missing component that has one. */',
+            body += [*java_doc('Sets the default of each missing component that has one.', model.fields, '    '),
                      f'    public {model.name} {{', *defaults, '    }']
         files[JAVA_DIR / f'{model.name}.java'] = java_file([*body, '}'])
     for enum in enums:

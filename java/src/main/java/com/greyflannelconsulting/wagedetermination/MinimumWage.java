@@ -9,21 +9,16 @@ import java.math.BigDecimal;
 
 /**
  * Hourly minimum wage that a wage determination states under an order or law, for a period of dates.
+ *
+ * @param order Order or law that sets the minimum, as the document names it, e.g. Executive Order 13658
+ * @param rate Minimum hourly rate (a decimal string in the JSON, e.g. "46.50")
+ * @param effective Dates the minimum rate applies
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record MinimumWage(
-    /**
-     * Order or law that sets the minimum, as the document names it, e.g. Executive Order 13658
-     */
     @JsonProperty(value = "order", required = true) String order,
-    /**
-     * Minimum hourly rate (a decimal string in the JSON, e.g. "46.50")
-     */
     @JsonProperty(value = "rate", required = true) @JsonFormat(shape = JsonFormat.Shape.STRING) BigDecimal rate,
-    /**
-     * Dates the minimum rate applies
-     */
     @JsonProperty(value = "effective", required = true) DateRange effective
 ) {
 }
