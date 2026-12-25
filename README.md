@@ -24,7 +24,7 @@ C#, Java and Go types, each with its own README:
 
 - [C#](csharp/README.md): `dotnet add package GreyFlannel.UsdolWageDeterminationModel`
 - [Go](go/README.md): `go get github.com/grey-flannel/usdol-wage-determination-model/go`
-- [Java](java/README.md): built from source, not published
+- [Java](java/README.md): `com.greyflannelconsulting:usdol-wage-determination-model` on Maven Central
 
 ## Usage
 
@@ -124,7 +124,7 @@ git tag -s "$(uv version --short)" -m "One-line summary of the release."
 git push --follow-tags
 ```
 
-The tag runs `.github/workflows/publish.yml`, which reruns the Python and TypeScript checks, verifies the tag equals both versions, and then publishes to PyPI, npm and NuGet and tags the Go module (`go/v1.2.0` for `1.2.0`) in four independent jobs. The registries use trusted publishing (OIDC, no stored credentials). The NuGet and Go jobs run their own tests first, and NuGet takes its version from the tag. `bin/publish.bash` publishes to PyPI manually from a local keyring token.
+The tag runs `.github/workflows/publish.yml`, which reruns the Python and TypeScript checks, verifies the tag equals both versions, and then publishes to PyPI, npm, NuGet and Maven Central and tags the Go module (`go/v1.2.0` for `1.2.0`) in five independent jobs. PyPI, npm and NuGet use trusted publishing (OIDC, no stored credentials). Maven Central has none, so its job uses secrets stored in the GitHub environment `maven`. The NuGet, Maven and Go jobs run their own tests first, and NuGet takes its version from the tag. `bin/publish.bash` publishes to PyPI manually from a local keyring token.
 
 ## Publishing setup
 
@@ -145,6 +145,27 @@ NuGet, as the package owner:
 
 1. In the repository settings on GitHub, create an environment named `nuget` with a variable (not a secret) `NUGET_USER` holding the nuget.org profile name.
 1. On nuget.org, under the account menu, Trusted Publishing, add a policy for GitHub Actions with repository owner `grey-flannel`, repository `usdol-wage-determination-model`, workflow file `publish.yml` and environment `nuget`. Let it publish new packages as well as new versions, so that it can create the package.
+
+Maven Central, as the owner of the `com.greyflannelconsulting` namespace on central.sonatype.com:
+
+1. In the repository settings on GitHub, create an environment named `maven` and limit its deployments to tags matching `*.*.*`, so that no branch can read its secrets.
+1. Create a signing key used for nothing else, and send its public half to a key server Central checks. Central only accepts signatures from a primary key, so it must have no signing subkey.
+
+   ```bash
+   gpg --quick-generate-key "Grey Flannel Consulting <contact@greyflannelconsulting.com>" rsa4096 sign 2y
+   gpg --keyserver keyserver.ubuntu.com --send-keys <fingerprint>
+   ```
+
+1. Generate a user token on central.sonatype.com, and store it and the key as secrets of the environment. The first three commands prompt for the value.
+
+   ```bash
+   gh secret set MAVEN_CENTRAL_USERNAME --env maven --repo grey-flannel/usdol-wage-determination-model
+   gh secret set MAVEN_CENTRAL_PASSWORD --env maven --repo grey-flannel/usdol-wage-determination-model
+   gh secret set MAVEN_GPG_PASSPHRASE --env maven --repo grey-flannel/usdol-wage-determination-model
+   gpg --armor --export-secret-keys <fingerprint> | gh secret set MAVEN_GPG_KEY --env maven --repo grey-flannel/usdol-wage-determination-model
+   ```
+
+Replace the token and extend the key before they expire. A version on Maven Central can't be replaced or deleted.
 
 ## References
 

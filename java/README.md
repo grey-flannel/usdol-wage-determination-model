@@ -2,11 +2,7 @@
 
 Java types for USDOL Davis-Bacon prevailing wage determination records, generated from the JSON Schema of the [Python model](https://pypi.org/project/usdol-wage-determination-model/) in [grey-flannel/usdol-wage-determination-model](https://github.com/grey-flannel/usdol-wage-determination-model).
 
-This package isn't on Maven Central, which has no keyless publishing. Install it into the local Maven repository from a checkout, with JDK 17 or later:
-
-```bash
-cd java && mvn install
-```
+Requires JDK 17 or later. From Maven Central:
 
 ```xml
 <dependency>

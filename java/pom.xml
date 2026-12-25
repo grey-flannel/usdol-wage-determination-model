@@ -7,7 +7,31 @@
   <groupId>com.greyflannelconsulting</groupId>
   <artifactId>usdol-wage-determination-model</artifactId>
   <version>1.1.1</version>
+  <name>USDOL Wage Determination Model</name>
   <description>Java types for USDOL prevailing wage determination records</description>
+  <url>https://github.com/grey-flannel/usdol-wage-determination-model</url>
+
+  <licenses>
+    <license>
+      <name>MIT</name>
+      <url>https://opensource.org/licenses/MIT</url>
+    </license>
+  </licenses>
+
+  <developers>
+    <developer>
+      <name>Grey Flannel Consulting</name>
+      <email>contact@greyflannelconsulting.com</email>
+      <organization>Grey Flannel Consulting</organization>
+      <organizationUrl>https://github.com/grey-flannel</organizationUrl>
+    </developer>
+  </developers>
+
+  <scm>
+    <connection>scm:git:https://github.com/grey-flannel/usdol-wage-determination-model.git</connection>
+    <developerConnection>scm:git:ssh://git@github.com/grey-flannel/usdol-wage-determination-model.git</developerConnection>
+    <url>https://github.com/grey-flannel/usdol-wage-determination-model</url>
+  </scm>
 
   <properties>
     <maven.compiler.release>17</maven.compiler.release>
@@ -54,4 +78,66 @@
       </plugin>
     </plugins>
   </build>
+
+  <profiles>
+    <!-- What Maven Central requires beyond the jar: sources, Javadoc, a signature on every file, and the upload -->
+    <profile>
+      <id>release</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-source-plugin</artifactId>
+            <version>3.4.0</version>
+            <executions>
+              <execution>
+                <goals>
+                  <goal>jar-no-fork</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-javadoc-plugin</artifactId>
+            <version>3.12.0</version>
+            <executions>
+              <execution>
+                <goals>
+                  <goal>jar</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-gpg-plugin</artifactId>
+            <version>3.2.8</version>
+            <executions>
+              <execution>
+                <goals>
+                  <goal>sign</goal>
+                </goals>
+              </execution>
+            </executions>
+            <configuration>
+              <!-- Reads MAVEN_GPG_KEY and MAVEN_GPG_PASSPHRASE, so no keyring is needed -->
+              <signer>bc</signer>
+              <bestPractices>true</bestPractices>
+            </configuration>
+          </plugin>
+          <plugin>
+            <groupId>org.sonatype.central</groupId>
+            <artifactId>central-publishing-maven-plugin</artifactId>
+            <version>0.12.0</version>
+            <extensions>true</extensions>
+            <configuration>
+              <publishingServerId>central</publishingServerId>
+              <autoPublish>true</autoPublish>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>
