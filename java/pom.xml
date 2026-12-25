@@ -121,7 +121,7 @@
               </execution>
             </executions>
             <configuration>
-              <!-- Reads MAVEN_GPG_KEY and MAVEN_GPG_PASSPHRASE, so no keyring is needed -->
+              <!-- Reads MAVEN_GPG_KEY, so no keyring is needed -->
               <signer>bc</signer>
               <bestPractices>true</bestPractices>
             </configuration>

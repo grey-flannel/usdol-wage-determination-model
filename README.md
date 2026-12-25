@@ -149,19 +149,18 @@ NuGet, as the package owner:
 Maven Central, as the owner of the `com.greyflannelconsulting` namespace on central.sonatype.com:
 
 1. In the repository settings on GitHub, create an environment named `maven` and limit its deployments to tags matching `*.*.*`, so that no branch can read its secrets.
-1. Create a signing key used for nothing else, and send its public half to a key server Central checks. Central only accepts signatures from a primary key, so it must have no signing subkey.
+1. Create a signing key used for nothing else, with no passphrase (it would be stored beside the key), and send its public half to a key server Central checks. Central only accepts signatures from a primary key, so it must have no signing subkey.
 
    ```bash
-   gpg --quick-generate-key "Grey Flannel Consulting <contact@greyflannelconsulting.com>" rsa4096 sign 2y
+   gpg --batch --passphrase "" --quick-generate-key "Grey Flannel Consulting <contact@greyflannelconsulting.com>" rsa4096 sign 2y
    gpg --keyserver keyserver.ubuntu.com --send-keys <fingerprint>
    ```
 
-1. Generate a user token on central.sonatype.com, and store it and the key as secrets of the environment. The first three commands prompt for the value.
+1. Generate a user token on central.sonatype.com, and store it and the key as secrets of the environment. The first two commands prompt for the value.
 
    ```bash
    gh secret set MAVEN_CENTRAL_USERNAME --env maven --repo grey-flannel/usdol-wage-determination-model
    gh secret set MAVEN_CENTRAL_PASSWORD --env maven --repo grey-flannel/usdol-wage-determination-model
-   gh secret set MAVEN_GPG_PASSPHRASE --env maven --repo grey-flannel/usdol-wage-determination-model
    gpg --armor --export-secret-keys <fingerprint> | gh secret set MAVEN_GPG_KEY --env maven --repo grey-flannel/usdol-wage-determination-model
    ```
 
