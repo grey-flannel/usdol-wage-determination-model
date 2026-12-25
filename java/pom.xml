@@ -6,7 +6,7 @@
 
   <groupId>com.greyflannelconsulting</groupId>
   <artifactId>usdol-wage-determination-model</artifactId>
-  <version>1.1.1</version>
+  <version>1.1.2</version>
   <name>USDOL Wage Determination Model</name>
   <description>Java types for USDOL prevailing wage determination records</description>
   <url>https://github.com/grey-flannel/usdol-wage-determination-model</url>

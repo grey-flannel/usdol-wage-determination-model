@@ -8,7 +8,7 @@ Requires JDK 17 or later. From Maven Central:
 <dependency>
   <groupId>com.greyflannelconsulting</groupId>
   <artifactId>usdol-wage-determination-model</artifactId>
-  <version>1.1.1</version>
+  <version>1.1.2</version>
 </dependency>
 ```
 
